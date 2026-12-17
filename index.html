@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kākāpō's Advanced Visual Art Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-Verified Typography: Lora (native bold 700, zero faux-bold synthesis) + Inter (UI & body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        /* QA Phase 6 Smartphone Hygiene: Unfrozen vertical pan-y propagation across root and interactive controls */
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #fffaf5; /* Warm Atelier Linen Canvas */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior-y: none;
+            color: #1e293b;
+        }
+
+        /* Playbook Lesson 3: Lock serif headings to Lora native bold 700 with font-synthesis disabled */
+        h1, h2, h3, .serif-heading {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        /* Warm Atelier Linen & Sketchbook Dot-Matrix Canvas */
+        .canvas-weave {
+            background-color: #fffaf5;
+            background-image:
+                radial-gradient(rgba(225, 29, 72, 0.11) 1.5px, transparent 1.5px),
+                radial-gradient(rgba(245, 158, 11, 0.11) 1.5px, #fffaf5 1.5px);
+            background-size: 44px 44px;
+            background-position: 0 0, 22px 22px;
+            z-index: 0;
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1) rotate(-1deg); }
+            50% { transform: translateY(-10px) scale(1.02) rotate(1deg); }
+            100% { transform: translateY(0px) scale(1) rotate(-1deg); }
+        }
+
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+        }
+
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 14px rgba(244, 63, 94, 0.3), 0 0 28px rgba(245, 158, 11, 0.18); }
+            100% { box-shadow: 0 0 32px rgba(139, 92, 246, 0.5), 0 0 46px rgba(244, 63, 94, 0.3); }
+        }
+
+        .game-btn {
+            box-shadow: 0 5px 0px rgba(0, 0, 0, 0.14);
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            touch-action: pan-y;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(5px) !important;
+            box-shadow: 0 0px 0px rgba(0, 0, 0, 0.14) !important;
+        }
+        .level-locked {
+            filter: grayscale(100%) opacity(0.6);
+            pointer-events: none;
+        }
+
+        .error-shake { animation: shake 0.4s cubic-bezier(.36, .07, .19, .97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        .screen-container {
+            transition: transform 0.65s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.45s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 100;
+            font-size: 2rem;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .star-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b);
+            transform: scale(1.15);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.38);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        /* Smartphone Scroll Architecture */
+        .scroll-area {
+            display: block;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area * {
+            touch-action: pan-y;
+        }
+
+        /* Multi-tier bottom scroll cushion so Option 3 scrolls cleanly to viewport centre */
+        .mobile-scroll-spacer {
+            width: 100%;
+            min-height: 280px;
+            height: 45vh;
+            height: 45svh;
+            padding-bottom: env(safe-area-inset-bottom, 32px);
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(244, 63, 94, 0.08); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(225, 29, 72, 0.42);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .tts-active {
+            box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.5) !important;
+            border-color: #f59e0b !important;
+            transform: scale(1.015);
+            transition: all 0.25s ease-in-out;
+        }
+
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 24px 24px 0;
+            border-style: solid;
+            border-color: #fda4af transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        .nature-element {
+            position: absolute;
+            opacity: 0.4;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 3rem;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
+        }
+        @keyframes drift {
+            from { transform: translateX(-20vw) rotate(0deg); }
+            to { transform: translateX(120vw) rotate(360deg); }
+        }
+
+        .atelier-glow {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.15) 0%, rgba(251, 191, 36, 0.12) 45%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            animation: pulse-sun 5s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-sun {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.22); }
+        }
+
+        #level-visual div { font-size: 3.75rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 5.5rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Warm Atelier Linen Canvas Backdrop with Drifting Visual Art Elements -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden canvas-weave">
+        <div class="atelier-glow"></div>
+        <div class="nature-element" style="top: 14%; animation-duration: 46s; font-size: 3.8rem;">🎨</div>
+        <div class="nature-element" style="top: 34%; animation-duration: 62s; animation-delay: -20s; font-size: 3.2rem;">🖌️</div>
+        <div class="nature-element" style="top: 56%; animation-duration: 52s; animation-delay: -10s; font-size: 4.2rem;">🖼️</div>
+        <div class="nature-element" style="top: 76%; animation-duration: 68s; animation-delay: -30s; font-size: 3.4rem;">🌈</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-rose-100/70 via-amber-50/40 to-transparent opacity-80"></div>
+    </div>
+
+    <!-- Refined Flagship Atelier Kākāpō SVG + 9 Aotearoa Native Wildlife Companions -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl" role="img" aria-label="Kākāpō flagship studio guide">
+            <ellipse cx="60" cy="108" rx="34" ry="7" fill="#3f6212" opacity="0.22"/>
+            <path d="M36,88 L22,106 L44,98 Z" fill="#3f6212"/>
+            <path d="M84,88 L98,106 L76,98 Z" fill="#3f6212"/>
+            <ellipse cx="60" cy="68" rx="34" ry="36" fill="#4d7c0f"/>
+            <ellipse cx="60" cy="74" rx="24" ry="26" fill="#84cc16" opacity="0.65"/>
+            <path d="M44,68 Q52,72 60,68 Q68,72 76,68" fill="none" stroke="#365314" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M42,79 Q51,83 60,79 Q69,83 78,79" fill="none" stroke="#365314" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M48,89 Q60,93 72,89" fill="none" stroke="#365314" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+            <path d="M27,58 C18,68 20,86 35,91 C32,78 33,66 36,56 Z" fill="#3f6212"/>
+            <path d="M93,58 C102,68 100,86 85,91 C88,78 87,66 84,56 Z" fill="#3f6212"/>
+            <circle cx="60" cy="39" r="23" fill="#65a30d"/>
+            <ellipse cx="60" cy="42" rx="19" ry="15" fill="#d9f99d" opacity="0.9"/>
+            <circle cx="51" cy="39" r="5" fill="#1a2e05"/>
+            <circle cx="69" cy="39" r="5" fill="#1a2e05"/>
+            <circle cx="52.6" cy="37.4" r="1.8" fill="#ffffff"/>
+            <circle cx="70.6" cy="37.4" r="1.8" fill="#ffffff"/>
+            <path d="M49,47 L38,50 M50,50 L40,54 M71,47 L82,50 M70,50 L80,54" stroke="#4d7c0f" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M54,44 Q60,41 66,44 L60,55 Z" fill="#d6c7a1" stroke="#78716c" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Rose studio artist beret & gold palette lanyard medallion -->
+            <path d="M40,24 C46,12 74,12 81,23 C72,27 48,27 40,24 Z" fill="#e11d48"/>
+            <path d="M59,13 L61,8" stroke="#9f1239" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M47,57 Q60,72 73,57" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="60" cy="69" r="5.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <circle cx="58.2" cy="68.2" r="1.1" fill="#e11d48"/>
+            <circle cx="61.5" cy="67.5" r="1.1" fill="#2563eb"/>
+            <circle cx="60.5" cy="71" r="1.1" fill="#16a34a"/>
+            <path d="M48,101 L44,108 M48,101 L52,108 M72,101 L68,108 M72,101 L76,108" stroke="#57534e" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+    </template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#111111"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#111111"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.3))"/><circle cx="65" cy="35" r="2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+
+    <!-- 320px-Safe 5-Button Top-Right Controls (Decoupled Music & SFX + Speed + Read Aloud + Educator Notes) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1 sm:gap-2.5 pointer-events-auto items-center">
+        <button id="btn-educator" type="button" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-8 h-8 sm:w-14 sm:h-14 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes & Voice Settings" aria-label="Educator Notes and Voice Settings">🎓</button>
+        <button id="btn-music" type="button" class="game-btn bg-rose-500 opacity-80 hover:opacity-100 text-white rounded-full w-8 h-8 sm:w-14 sm:h-14 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Toggle Ambient Studio Music (Off)" aria-label="Toggle Ambient Studio Music">♫</button>
+        <button id="btn-sfx" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-8 h-8 sm:w-14 sm:h-14 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Toggle Sound Effects (On)" aria-label="Toggle Sound Effects">🔔</button>
+        <button id="btn-speed" type="button" class="game-btn bg-violet-600 hover:bg-violet-500 text-white rounded-full px-2 sm:px-4 h-8 sm:h-14 flex items-center justify-center gap-1 text-xs sm:text-xl font-extrabold border-2 sm:border-4 border-white shadow-lg" title="Voice Speed: Normal (0.96x) — Tap to change">
+            <span id="speed-icon">🎙️</span>
+            <span id="speed-label" class="text-[10px] sm:text-sm tracking-tight">Normal</span>
+        </button>
+        <button id="btn-speech" type="button" class="game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-full w-8 h-8 sm:w-14 sm:h-14 flex items-center justify-center text-sm sm:text-2xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud" aria-label="Read Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-14 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-4 sm:p-7 rounded-3xl shadow-2xl border-4 border-rose-300 mb-3 sm:mb-5 text-center max-w-4xl mx-3 sm:mx-4 z-10 shrink-0 mt-1 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-rose-500 via-amber-400 to-violet-500"></div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                <div id="hub-flagship-bird" class="shrink-0 animate-float hidden sm:block"></div>
+                <div class="text-center sm:text-left">
+                    <div id="hub-badge" class="inline-flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2 px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-extrabold uppercase tracking-wider border border-rose-200">
+                        <span id="hub-kakapo-mini" class="w-6 h-6 inline-flex items-center justify-center shrink-0"></span>
+                        <span>Ages 10–12 • Core 50 Visual Art &amp; Atelier</span>
+                    </div>
+                    <!-- Playbook Lesson 3: pt-1.5 pb-0.5 prevents top-edge clipping of Kākāpō macrons inside bg-clip-text -->
+                    <h1 class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-amber-600 to-violet-700 pt-1.5 pb-0.5 mb-1.5 serif-heading">Kākāpō's Advanced Visual Art Journey</h1>
+                    <p class="text-slate-700 text-sm sm:text-lg font-semibold leading-snug" id="hub-instruction">Kia ora! Join Kākāpō to explore colour theory, composition, Toi Māori, and curatorial craft across Aotearoa's studios.</p>
+                </div>
+            </div>
+
+            <!-- Hub Utility Strip: Progress Counter & QA Unlock Control -->
+            <div class="mt-3 sm:mt-4 pt-3 border-t border-rose-100 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-xs sm:text-sm">
+                <div id="hub-progress-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">
+                    <span>⭐</span><span>Studio 1 of 10 Unlocked • 50 Concepts</span>
+                </div>
+                <button id="btn-qa-unlock" type="button" class="game-btn bg-violet-100 hover:bg-violet-200 text-violet-900 border-2 border-violet-300 rounded-full px-3.5 py-1.5 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5">
+                    <span id="qa-unlock-icon">🔓</span>
+                    <span id="qa-unlock-label">QA Unlock All</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 relative z-10 w-full max-w-5xl px-3 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-24 sm:pt-24 pointer-events-none">
+
+        <!-- QA Phase 6: 320px 5-Button Header Non-Collision (max-w-[40%] sm:max-w-[50%]) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-3 pointer-events-auto max-w-[40%] sm:max-w-[50%]">
+            <button id="btn-back" type="button" class="game-btn bg-rose-600 hover:bg-rose-500 text-white rounded-full px-3 py-1 sm:px-6 sm:py-2.5 font-extrabold text-xs sm:text-lg border-2 sm:border-4 border-white whitespace-nowrap shadow-lg">⬅️ Studio Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-2 sm:px-4 py-0.5 sm:py-2 flex items-center gap-0.5 sm:gap-1.5 shadow-lg border-2 border-rose-300 min-h-[26px] sm:min-h-[44px] flex-wrap"></div>
+        </div>
+
+        <!-- Scrollable Play Area -->
+        <div class="relative flex-1 min-h-0 px-3 pt-1 pb-3 sm:p-6 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-start">
+                <div class="flex flex-col items-center justify-center w-full relative shrink-0">
+                    <!-- Sequential Concept Badge -->
+                    <div id="concept-badge" class="mb-2.5 px-3.5 py-1 rounded-full bg-white/95 border-2 border-amber-300 text-rose-800 text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm text-center"></div>
+
+                    <!-- Speech Bubble Scenario Prompt -->
+                    <div id="instruction-box" class="speech-bubble bg-white p-4 sm:p-8 rounded-3xl shadow-xl border-4 sm:border-[6px] border-rose-300 text-center w-full mb-5 sm:mb-8 transition-all duration-300 z-20 cursor-pointer" title="Tap to hear scenario again">
+                        <p id="level-instruction" class="text-lg sm:text-2xl md:text-3xl text-slate-800 serif-heading"></p>
+                    </div>
+
+                    <!-- Germane Load Feedback Banner: Studio Field Clue (Amber) or Schema Takeaway (Emerald) -->
+                    <div id="field-clue-banner" class="hidden w-full max-w-3xl mb-4 rounded-2xl px-4 py-3 shadow-md flex items-start gap-2.5 text-left border-2">
+                        <span id="field-clue-icon" class="text-xl sm:text-2xl shrink-0">💡</span>
+                        <div class="text-sm sm:text-base font-semibold leading-snug">
+                            <span id="field-clue-title" class="font-extrabold uppercase tracking-wide text-xs block mb-0.5">Studio Field Clue</span>
+                            <span id="field-clue-text"></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4 sm:mb-6">
+                        <div id="level-character" class="z-10 transform scale-90 sm:scale-105 origin-bottom filter drop-shadow-2xl"></div>
+                        <div id="level-visual" class="bg-white/95 p-3.5 sm:p-6 rounded-3xl shadow-lg border-4 border-amber-200 font-black text-slate-800 text-center flex items-center justify-center min-w-[92px] min-h-[92px] sm:min-w-[120px] sm:min-h-[120px] transition-transform duration-200 animate-pulse-glow"></div>
+                    </div>
+                </div>
+
+                <!-- Scroll guidance for compact mobile viewports -->
+                <div class="text-xs sm:text-sm font-bold text-rose-700/85 uppercase tracking-wider mb-2.5 flex items-center gap-1.5 text-center">
+                    <span>↕️</span><span>Swipe up or down anytime to compare all three choices</span>
+                </div>
+
+                <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3 sm:gap-4 shrink-0 px-0.5 sm:px-2"></div>
+
+                <!-- Multi-tier 45svh bottom scroll cushion -->
+                <div class="mobile-scroll-spacer flex items-start justify-center pt-6">
+                    <span class="text-xs font-bold text-rose-700/50 tracking-wide">↕️ Swipe up or down anytime to compare all three choices</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading-overlay" class="absolute inset-0 bg-rose-950/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-spin mb-5">🎨</div>
+            <h3 class="text-2xl sm:text-3xl text-amber-100 bg-rose-900/90 px-8 py-3.5 rounded-full shadow-2xl border-4 border-amber-400 serif-heading">Preparing Next Studio Brief...</h3>
+        </div>
+    </div>
+
+    <!-- LEVEL SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-7 sm:p-10 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-7xl mb-4 animate-bounce">🖼️</div>
+            <h2 class="text-3xl sm:text-4xl text-rose-600 mb-3 serif-heading" id="success-title">Ka pai! Masterpiece!</h2>
+            <p class="text-lg sm:text-xl font-semibold text-slate-700 mb-7 leading-snug" id="success-msg">You mastered all 5 visual art principles in this studio.</p>
+            <button id="btn-next" type="button" class="game-btn bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-lg">Next Studio!</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-7 sm:p-10 rounded-3xl shadow-2xl border-8 border-rose-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 canvas-weave opacity-40 pointer-events-none"></div>
+            <div id="finale-kakapo" class="flex justify-center mb-3 relative z-10 animate-bounce"></div>
+            <h2 class="text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-amber-600 to-violet-600 pt-1.5 pb-0.5 mb-3 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-base sm:text-xl font-semibold text-slate-700 mb-7 relative z-10 leading-relaxed">You completed Kākāpō's Advanced Visual Art Journey! You are a confident Aotearoa young artist, visual observer, and cultural kaitiaki.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-xl relative z-10">Play Journey Again!</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES & AUDIO SETTINGS MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/65 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto p-3 sm:p-4">
+        <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-2xl border-8 border-amber-500 max-w-3xl w-full transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 class="text-2xl sm:text-3xl text-rose-700 mb-4 text-center serif-heading pt-1">Educator Notes: Sweller CLT &amp; Studio Pedagogy</h2>
+
+            <!-- Single-Voice Audio Calibration Box -->
+            <div class="bg-rose-50/90 border-2 border-rose-200 rounded-2xl p-4 sm:p-5 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="text-lg sm:text-xl text-rose-900 serif-heading">🎙️ Single-Voice Audio Calibration</h3>
+                    <span id="active-voice-badge" class="px-2.5 py-1 rounded-full bg-white border border-rose-300 text-rose-800 text-xs font-bold">Auto-Selecting Voice...</span>
+                </div>
+                <p class="text-sm text-slate-700 mb-3 leading-relaxed">
+                    Uses one continuous natural English voice (ranked NZ → AU → GB → IE/ZA → US) so narration never glitches or pauses mid-sentence. Authentic Te Reo Māori with verified macrons remains visible on screen while spoken audio keeps light greetings (<em>Kia ora</em>, <em>Ka pai</em>) and accent-tuned <strong>Kākāpō</strong>, translating complex kupu smoothly into English. Background music (<strong>♫</strong>) and sound effects (<strong>🔔</strong>) operate independently.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                    <label for="voice-select" class="sr-only">Choose English Narrator Voice</label>
+                    <select id="voice-select" class="flex-1 bg-white border-2 border-rose-300 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-rose-500"></select>
+                    <button id="btn-test-voice" type="button" class="game-btn bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm px-4 py-2.5 rounded-xl border-2 border-white whitespace-nowrap shadow">🔊 Test Read-Aloud</button>
+                </div>
+            </div>
+
+            <div class="text-slate-800 space-y-4 mb-6 text-sm sm:text-base leading-relaxed">
+                <p><strong>Kākāpō's Advanced Visual Art Journey</strong> scales <strong>50 core visual art concepts</strong> across 10 progressive studios for ages <strong>10–12 (NZ Curriculum Levels 3–4 / Years 6–8)</strong>, blending hands-on Aotearoa studio and <em>Toi Māori</em> contexts with global art theory.</p>
+
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+                    <h3 class="text-base sm:text-lg text-amber-950 serif-heading">Instructional Design Principles (Sweller's CLT + Experiential Learning)</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-slate-800">
+                        <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> Concepts scaffold systematically from foundational media and pigment principles (<em>Seed</em>, Concepts 1–10) → colour relationships, value, perspective, and studio craft (<em>Sprout</em>, Concepts 11–30) → 3D sculpture, digital layers, curation, and art history (<em>Stem</em>, Concepts 31–45) → collaborative mural design, recovery, and critique (<em>Bloom</em>, Concepts 46–50).</li>
+                        <li><strong>Optimising Germane Load (Schema Construction):</strong> Every scenario replaces absurd distractors with two plausible real-world misconceptions. Selecting a misconception triggers a tailored <strong>Studio Field Clue</strong>; selecting the right decision displays and speaks a concise <strong>Schema Takeaway</strong> reinforcing why the principle works.</li>
+                        <li><strong>Macron-Safe Atelier Aesthetics:</strong> Pairs <em>Lora</em> (native bold 700, zero faux-bold synthesis) with <em>Inter</em> over a warm Atelier linen canvas so Te Reo Māori macrons render cleanly across devices.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <h3 class="text-base sm:text-lg text-slate-900 mb-2 serif-heading">Peer-Reviewed Academic References (Cognitive Load Theory)</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-slate-700">
+                        <li>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-rose-700 underline break-all">https://doi.org/10.1007/s10648-019-09465-5</a></li>
+                        <li>Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-rose-700 underline break-all">https://doi.org/10.1023/A:1022193728205</a></li>
+                        <li>Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-rose-700 underline break-all">https://doi.org/10.1207/s15516709cog1202_4</a></li>
+                    </ol>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xl py-3.5 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Back to the Journey!</button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. GLOBAL STATE, TIMERS & AGE-CALIBRATED SPEECH PACING (Ages 10–12)
+        ============================================================================ */
+        const GameState = {
+            unlockedLevel: 1,
+            qaUnlockAll: false,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            isTransitioning: false
+        };
+
+        let levelTransitionTimer = null;
+        let loadingFadeTimer = null;
+
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.96, pauseMs: 260, label: 'Normal', icon: '🎙️', title: 'Voice Speed: Normal (0.96x — Default for Ages 10–12)' },
+                { rate: 0.84, pauseMs: 380, label: 'Steady', icon: '🐢', title: 'Voice Speed: Steady (0.84x — Careful Atelier Pacing)' },
+                { rate: 1.08, pauseMs: 200, label: 'Brisk', icon: '⚡', title: 'Voice Speed: Brisk (1.08x — Fluent Readers)' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        /* ============================================================================
+           2. DECOUPLED TONE.JS AUDIO ENGINE (Independent Music ♫ & SFX 🔔)
+        ============================================================================ */
+        const SoundManager = {
+            isMusicPlaying: false,
+            isSfxEnabled: true,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureAudioReady() {
+                if (typeof Tone === 'undefined') return false;
+                try {
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    if (!this.initialized) this.init();
+                    return this.initialized;
+                } catch (_) {
+                    return false;
+                }
+            },
+
+            init() {
+                if (this.initialized || typeof Tone === 'undefined') return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.09, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -13;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.04, decay: 0.28, sustain: 0.2, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -10;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.26, sustain: 0, release: 0.2 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -9;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.2, decay: 0.3, sustain: 0.2, release: 1 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -26;
+
+                    const melodies = [
+                        [
+                            { time: '0:0:0', note: 'C4', dur: '4n' },
+                            { time: '0:1:0', note: 'E4', dur: '4n' },
+                            { time: '0:2:0', note: 'G4', dur: '2n' }
+                        ],
+                        [
+                            { time: '0:0:0', note: 'F4', dur: '4n' },
+                            { time: '0:1:0', note: 'A4', dur: '4n' },
+                            { time: '0:2:0', note: 'C5', dur: '2n' }
+                        ]
+                    ];
+
+                    this.bgParts = melodies.map(mel => {
+                        const part = new Tone.Part((time, value) => {
+                            try {
+                                this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            } catch (_) { /* ignore scheduling edge errors */ }
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '8m';
+                    this.bgParts[0].start('0m').stop('4m');
+                    this.bgParts[1].start('4m').stop('8m');
+                    Tone.Transport.bpm.value = 92;
+                    this.initialized = true;
+                } catch (_) {
+                    /* graceful degradation */
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.uiSynth && Tone.context && Tone.context.state === 'running') {
+                        this.uiSynth.triggerAttackRelease('A5', '32n');
+                    }
+                } catch (_) { /* ignore autoplay restrictions */ }
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.fxSynth && Tone.context && Tone.context.state === 'running') {
+                        this.fxSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '8n', Tone.now());
+                    }
+                } catch (_) { /* ignore */ }
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.errorSynth && Tone.context && Tone.context.state === 'running') {
+                        this.errorSynth.triggerAttackRelease('C2', '8n');
+                    }
+                } catch (_) { /* ignore */ }
+            },
+
+            async toggleMusic() {
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (!ready) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        btn.classList.remove('bg-rose-700', 'ring-4', 'ring-amber-300');
+                        btn.classList.add('bg-rose-500', 'opacity-80');
+                        btn.title = 'Toggle Ambient Studio Music (Off)';
+                        this.isMusicPlaying = false;
+                    } else {
+                        Tone.Transport.start();
+                        btn.classList.remove('bg-rose-500', 'opacity-80');
+                        btn.classList.add('bg-rose-700', 'ring-4', 'ring-amber-300');
+                        btn.title = 'Toggle Ambient Studio Music (On)';
+                        this.isMusicPlaying = true;
+                    }
+                } catch (_) { /* ignore */ }
+            },
+
+            toggleSfx() {
+                try {
+                    this.isSfxEnabled = !this.isSfxEnabled;
+                    const btn = document.getElementById('btn-sfx');
+                    if (this.isSfxEnabled) {
+                        btn.textContent = '🔔';
+                        btn.classList.remove('bg-slate-500', 'opacity-75');
+                        btn.classList.add('bg-emerald-600');
+                        btn.title = 'Toggle Sound Effects (On)';
+                    } else {
+                        btn.textContent = '🔕';
+                        btn.classList.remove('bg-emerald-600');
+                        btn.classList.add('bg-slate-500', 'opacity-75');
+                        btn.title = 'Toggle Sound Effects (Muted)';
+                    }
+                } catch (_) { /* ignore */ }
+            }
+        };
+
+        /* ============================================================================
+           3. SINGLE-VOICE ENGLISH AUDIO ENGINE & RESPECTFUL TE REO MĀORI PROSODY
+        ============================================================================ */
+        const SpeechState = {
+            voices: [],
+            currentVoice: null,
+            manualVoiceOverride: false,
+            userSelectedURI: null,
+            activeUtterance: null,
+            activeHighlightEl: null,
+            speechTimeout: null,
+            fallbackTimer: null,
+            currentSpeechSession: 0
+        };
+
+        const PREFERRED_FEMALE_NAMES = [
+            'molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine',
+            'hazel', 'samantha', 'victoria', 'moira', 'tessa', 'fiona', 'serena',
+            'google uk english female', 'google us english', 'zira', 'susan', 'jenny'
+        ];
+        const EXPLICIT_MALE_NAMES = ['david', 'mark', 'george', 'daniel', 'james', 'mitchell', 'william', 'ryan', 'guy', 'male'];
+
+        function scoreVoiceForAotearoa(voice) {
+            const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+            if (!lang.startsWith('en')) return -100;
+
+            let score = 0;
+            if (lang === 'en-nz') score += 100;
+            else if (lang === 'en-au') score += 80;
+            else if (lang === 'en-gb') score += 65;
+            else if (lang === 'en-ie' || lang === 'en-za') score += 50;
+            else if (lang === 'en-us') score += 30;
+            else score += 15;
+
+            const nameLower = (voice.name || '').toLowerCase();
+            if (PREFERRED_FEMALE_NAMES.some(n => nameLower.includes(n))) score += 35;
+            if (/(female|natural|neural|online)/i.test(nameLower)) score += 20;
+            if (EXPLICIT_MALE_NAMES.some(n => nameLower.includes(n))) score -= 35;
+
+            return score;
+        }
+
+        function isNonRhoticVoice(voice) {
+            if (!voice) return true;
+            const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+            return lang.startsWith('en-nz') || lang.startsWith('en-au') || lang.startsWith('en-gb') || lang.startsWith('en-za');
+        }
+
+        function updateActiveVoiceBadge() {
+            const badge = document.getElementById('active-voice-badge');
+            if (!badge) return;
+            if (SpeechState.currentVoice) {
+                badge.textContent = `Active: ${SpeechState.currentVoice.name} (${SpeechState.currentVoice.lang})`;
+            } else {
+                badge.textContent = 'Active: Default System English Voice';
+            }
+        }
+
+        function populateVoiceSelector() {
+            const select = document.getElementById('voice-select');
+            if (!select) return;
+
+            select.innerHTML = '';
+            if (!SpeechState.voices.length) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Default Browser English Voice';
+                select.appendChild(opt);
+                updateActiveVoiceBadge();
+                return;
+            }
+
+            SpeechState.voices.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.voiceURI;
+                opt.textContent = `${v.name} (${v.lang})`;
+                if (SpeechState.currentVoice && v.voiceURI === SpeechState.currentVoice.voiceURI) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+            updateActiveVoiceBadge();
+        }
+
+        function loadVoices() {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                const allVoices = window.speechSynthesis.getVoices() || [];
+                if (!allVoices.length) {
+                    populateVoiceSelector();
+                    return;
+                }
+
+                const englishVoices = allVoices
+                    .filter(v => (v.lang || '').toLowerCase().startsWith('en'))
+                    .sort((a, b) => scoreVoiceForAotearoa(b) - scoreVoiceForAotearoa(a));
+
+                SpeechState.voices = englishVoices;
+
+                if (SpeechState.manualVoiceOverride && SpeechState.userSelectedURI) {
+                    const manual = englishVoices.find(v => v.voiceURI === SpeechState.userSelectedURI);
+                    if (manual) {
+                        SpeechState.currentVoice = manual;
+                        populateVoiceSelector();
+                        return;
+                    }
+                }
+
+                SpeechState.currentVoice = englishVoices[0] || allVoices[0] || null;
+                populateVoiceSelector();
+            } catch (_) {
+                /* graceful degradation */
+            }
+        }
+
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+                loadVoices();
+            }
+        } catch (_) {
+            /* ignore */
+        }
+
+        // Complete Te Reo Māori spoken-English mapping (sorted longest-key-first dynamically)
+        // Light greetings (Kia ora, Ka pai) remain spoken cleanly; Kākāpō uses accent-aware vowel tuning.
+        const rawSpokenEntries = [
+            ['Auckland Art Gallery Toi o Tāmaki', 'Auckland Art Gallery'],
+            ['natural Aotearoa uku clay', 'natural New Zealand clay'],
+            ['a carved timber pouwhenua', 'a carved timber land marker'],
+            ['traditional kōwhaiwhai patterns', 'traditional painted rafter scroll patterns'],
+            ['painted kōwhaiwhai panels', 'painted rafter scroll panels'],
+            ['kōwhaiwhai patterns', 'painted rafter scroll patterns'],
+            ['kōwhaiwhai panels', 'painted rafter scroll panels'],
+            ['kōwhaiwhai rafters', 'painted scroll rafters'],
+            ['Tino Pai Rawa Atu', 'Outstanding work'],
+            ['Te Papa Tongarewa', 'Te Papa National Museum'],
+            ['Waitematā Harbour', 'Auckland Harbour'],
+            ['kapa haka festival', 'traditional performing arts festival'],
+            ['red kōkōwai ochre', 'red earth ochre'],
+            ['a carved pouwhenua', 'a carved land marker'],
+            ['local mana whenua', 'local indigenous guardians'],
+            ['pōhutukawa sprig', 'coastal crimson flower sprig'],
+            ['Toi o Tāmaki', 'Auckland Art Gallery'],
+            ['Te Waipounamu', 'the South Island'],
+            ['Taranaki maunga', 'Mount Taranaki'],
+            ['tangata whenua', 'indigenous people of the land'],
+            ['raranga weaver', 'native flax weaver'],
+            ['raranga weaving', 'native flax weaving'],
+            ['kōkōwai ochre', 'red earth ochre'],
+            ['punga fronds', 'native tree fern fronds'],
+            ['rimu foliage', 'native pine foliage'],
+            ['cultural mana', 'cultural presence'],
+            ['harakeke flax', 'native flax'],
+            ['koru spirals', 'unfolding fern spirals'],
+            ['koru curves', 'unfolding fern curves'],
+            ['koru motif', 'unfolding fern motif'],
+            ['kauri trunk', 'giant native tree trunk'],
+            ['Lake Wānaka', 'Lake Wanaka'],
+            ['Lake Taupō', 'Lake Taupo'],
+            ['mana whenua', 'indigenous guardians'],
+            ['rimu trees', 'native pine trees'],
+            ['Toi Māori', 'indigenous New Zealand art'],
+            ['kapa haka', 'traditional performing arts'],
+            ['uku clay', 'natural clay'],
+            ['Tino pai', 'Very well done'],
+            ['Kaitiakitanga', 'environmental guardianship'],
+            ['Kōwhaiwhai', 'painted rafter scroll design'],
+            ['Pōhutukawa', 'New Zealand Christmas tree'],
+            ['Pīwakawaka', 'Fantail'],
+            ['Pouwhenua', 'carved land marker'],
+            ['Whakapapa', 'ancestral lineage'],
+            ['Aotearoa', 'New Zealand'],
+            ['Kaikōura', 'Kaikoura'],
+            ['Kaumātua', 'respected elder'],
+            ['Wharenui', 'meeting house'],
+            ['Harakeke', 'native flax'],
+            ['Kōkōwai', 'red earth ochre'],
+            ['Kaitiaki', 'guardian'],
+            ['Pūrākau', 'traditional stories'],
+            ['Raranga', 'native flax weaving'],
+            ['Taniwha', 'guardian water spirits'],
+            ['Kererū', 'native wood pigeon'],
+            ['Takahē', 'native rail bird'],
+            ['Kekeno', 'New Zealand fur seal'],
+            ['Whānau', 'family'],
+            ['Maunga', 'mountain'],
+            ['Māori', 'indigenous New Zealand'],
+            ['Kauri', 'giant native tree'],
+            ['Punga', 'native tree fern'],
+            ['Koru', 'unfolding fern spiral'],
+            ['Rimu', 'native pine'],
+            ['Waka', 'voyaging canoes'],
+            ['Mana', 'dignity and prestige'],
+            ['Ruru', 'morepork owl'],
+            ['Whio', 'blue duck'],
+            ['Tūī', 'Tui songbird'],
+            ['Uku', 'natural clay'],
+            ['Kea', 'alpine parrot']
+        ];
+        const englishSpokenMap = rawSpokenEntries.sort((a, b) => b[0].length - a[0].length);
+
+        function sanitizeForSpeech(text) {
+            if (!text) return '';
+            let safeText = String(text);
+
+            // Normalise curly apostrophes & smart quotes before regex processing
+            safeText = safeText.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+
+            // Flagship Exception: Accent-aware vowel tuning for Kākāpō
+            const kakapoSpoken = isNonRhoticVoice(SpeechState.currentVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+            safeText = safeText.replace(/(^|[^a-zA-ZāēīōūĀĒĪŌŪ])Kākāpō(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)/gi, `$1${kakapoSpoken}`);
+
+            // Substitute all other Te Reo Māori terms longest-key-first into smooth English
+            for (const [key, value] of englishSpokenMap) {
+                const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const pattern = new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escapedKey})(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, 'gi');
+                safeText = safeText.replace(pattern, `$1${value}`);
+            }
+
+            // Punctuation, abbreviation & symbol prosody normalization
+            safeText = safeText.replace(/\s*[—–;]\s*/g, ', ');
+            safeText = safeText.replace(/\s*•\s*/g, ', ');
+            safeText = safeText.replace(/\s*→\s*/g, ', then ');
+            safeText = safeText.replace(/360°/g, '360 degree');
+            safeText = safeText.replace(/\bNZC\b/g, 'New Zealand Curriculum');
+            safeText = safeText.replace(/\bPVA\b/g, 'P V A');
+            safeText = safeText.replace(/\bUV\b/g, 'U V');
+            safeText = safeText.replace(/\b3D\b/g, 'three D');
+            safeText = safeText.replace(/\b2D\b/g, 'two D');
+            safeText = safeText.replace(/([a-zA-Z])-([a-zA-Z])/g, '$1 $2');
+
+            // Phonetic-aware a/an article cleanup (protects "a unique" / "a unified" / "a universal")
+            safeText = safeText.replace(/\b(the)\s+\1\b/gi, '$1');
+            safeText = safeText.replace(/\ba\s+(?!uni(?:que|fied|versal|form|t)|use|euro)([aeiou][a-z]*)\b/gi, 'an $1');
+            safeText = safeText.replace(/\ban\s+([bcdfghjklmnpqrstvwxyz][a-z]*)\b/gi, (m, word) => {
+                if (/^(hour|honest|heir|herb)/i.test(word)) return m;
+                return `a ${word}`;
+            });
+            safeText = safeText.replace(/\s{2,}/g, ' ');
+
+            return safeText.trim();
+        }
+
+        function clearActiveHighlight() {
+            if (SpeechState.activeHighlightEl) {
+                SpeechState.activeHighlightEl.classList.remove('tts-active');
+                SpeechState.activeHighlightEl = null;
+            }
+            const box = document.getElementById('instruction-box');
+            if (box) box.classList.remove('tts-active');
+            document.querySelectorAll('.option-answer-btn.tts-active').forEach(el => el.classList.remove('tts-active'));
+        }
+
+        function stopSpeech() {
+            SpeechState.currentSpeechSession++;
+            if (SpeechState.speechTimeout) {
+                clearTimeout(SpeechState.speechTimeout);
+                SpeechState.speechTimeout = null;
+            }
+            if (SpeechState.fallbackTimer) {
+                clearTimeout(SpeechState.fallbackTimer);
+                SpeechState.fallbackTimer = null;
+            }
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (_) { /* ignore */ }
+            clearActiveHighlight();
+            SpeechState.activeUtterance = null;
+        }
+
+        function speak(text, onEndCallback = null, highlightTarget = null) {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 1100);
+                return;
+            }
+
+            stopSpeech();
+            const activeSession = SpeechState.currentSpeechSession;
+
+            SpeechState.speechTimeout = setTimeout(() => {
+                if (activeSession !== SpeechState.currentSpeechSession) return;
+                try {
+                    if (!SpeechState.currentVoice) loadVoices();
+                    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                } catch (_) { /* ignore */ }
+
+                const cleanText = sanitizeForSpeech(text);
+                const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                const chunks = rawChunks.map(c => c.trim()).filter(Boolean);
+                const pacing = SpeechPacing.current;
+                let callbackFired = false;
+
+                const resolvedHighlight = highlightTarget || (GameState.currentScreen === 'level' ? document.getElementById('instruction-box') : null);
+
+                const finishAll = () => {
+                    if (activeSession !== SpeechState.currentSpeechSession) return;
+                    if (SpeechState.fallbackTimer) {
+                        clearTimeout(SpeechState.fallbackTimer);
+                        SpeechState.fallbackTimer = null;
+                    }
+                    clearActiveHighlight();
+                    SpeechState.activeUtterance = null;
+                    if (!callbackFired && typeof onEndCallback === 'function') {
+                        callbackFired = true;
+                        onEndCallback();
+                    }
+                };
+
+                if (typeof onEndCallback === 'function') {
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(480 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const estimatedDurationMs = Math.max(2500, wordCount * msPerWord + totalPauseMs + 1100);
+                    SpeechState.fallbackTimer = setTimeout(finishAll, estimatedDurationMs);
+                }
+
+                let chunkIndex = 0;
+                const speakNextChunk = () => {
+                    if (activeSession !== SpeechState.currentSpeechSession) return;
+                    if (chunkIndex >= chunks.length) {
+                        finishAll();
+                        return;
+                    }
+
+                    try {
+                        const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                        SpeechState.activeUtterance = utterance;
+                        if (SpeechState.currentVoice) utterance.voice = SpeechState.currentVoice;
+                        utterance.rate = pacing.rate;
+                        utterance.pitch = 1.02;
+
+                        if (resolvedHighlight && chunkIndex === 0) {
+                            SpeechState.activeHighlightEl = resolvedHighlight;
+                            resolvedHighlight.classList.add('tts-active');
+                            utterance.onstart = () => {
+                                if (activeSession === SpeechState.currentSpeechSession && resolvedHighlight) {
+                                    resolvedHighlight.classList.add('tts-active');
+                                }
+                            };
+                        }
+
+                        utterance.onend = () => {
+                            if (activeSession !== SpeechState.currentSpeechSession) return;
+                            chunkIndex++;
+                            if (chunkIndex < chunks.length) {
+                                SpeechState.speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                            } else {
+                                finishAll();
+                            }
+                        };
+
+                        utterance.onerror = () => {
+                            if (activeSession !== SpeechState.currentSpeechSession) return;
+                            finishAll();
+                        };
+
+                        window.speechSynthesis.speak(utterance);
+                    } catch (_) {
+                        finishAll();
+                    }
+                };
+
+                speakNextChunk();
+            }, 45);
+        }
+
+        /* ============================================================================
+           4. CURRICULUM DATA: CORE 50 VISUAL ART CONCEPTS ACROSS 10 STUDIOS
+              (Ages 10–12 • NZC Levels 3–4 • Experiential Scenarios + Sweller CLT)
+        ============================================================================ */
+        const levelsData = [
+            {
+                id: 1,
+                stage: "The Seed • Studio 1",
+                title: "1. Seed: Visual Foundations",
+                icon: "🎨",
+                subject: "Visual Literacy, Supports & Primary Pigments",
+                characterId: "svg-kakapo",
+                questions: [
+                    {
+                        conceptId: 1,
+                        conceptTitle: "Visual Art & Purposeful Communication",
+                        instruction: "Your class is curating a display on Wellington's waterfront about ocean conservation. What best explains what turns a visual image into purposeful Visual Art?",
+                        visualHTML: `<div class="text-6xl">🎨🌊</div>`,
+                        options: [
+                            "Intentional choices of colour, composition, and materials that communicate an idea or provoke thought",
+                            "Copying a photograph with absolute accuracy so every viewer sees the exact same fact",
+                            "Using expensive imported paints and framing the work behind thick museum glass"
+                        ],
+                        correctAnswer: "Intentional choices of colour, composition, and materials that communicate an idea or provoke thought",
+                        hint: "Think about how an artist speaks without words. Does the power of art come from its price tag, or from purposeful visual choices that carry meaning?",
+                        successMsg: "Ka pai! Visual Art is deliberate visual communication—using elements like colour, line, and form to carry ideas and emotion."
+                    },
+                    {
+                        conceptId: 2,
+                        conceptTitle: "The Artistic Mindset",
+                        instruction: "You visit a studio in Nelson where a sculptor, a digital illustrator, and a raranga weaver share one workspace. What core habit unites all three as artists?",
+                        visualHTML: `<div class="text-6xl">👩‍🎨🌿</div>`,
+                        options: [
+                            "Observing the world closely, testing ideas through materials, and refining their visual message",
+                            "Working strictly with oil paint and canvas so their artworks last for centuries",
+                            "Following one fixed step-by-step recipe so every finished piece looks identical"
+                        ],
+                        correctAnswer: "Observing the world closely, testing ideas through materials, and refining their visual message",
+                        hint: "Look at how different their tools are—clay, screens, and harakeke. What thinking habit do all three share regardless of medium?",
+                        successMsg: "Well spotted! Artists across every discipline share an investigative mindset: observing closely, experimenting with materials, and refining ideas."
+                    },
+                    {
+                        conceptId: 3,
+                        conceptTitle: "Canvas & Surface Priming (Gesso)",
+                        instruction: "Before painting an acrylic landscape of Taranaki maunga on raw cotton canvas, your art teacher asks you to brush on a thin white coat of gesso. Why does this step matter?",
+                        visualHTML: `<div class="text-6xl">🖼️🏔️</div>`,
+                        options: [
+                            "It seals and primes the woven fibres so the paint sits vibrantly on top without soaking through",
+                            "It acts as a waterproof varnish that prevents the acrylic paint from ever drying",
+                            "It bleaches the cotton purely for decoration so you do not need to paint the sky"
+                        ],
+                        correctAnswer: "It seals and primes the woven fibres so the paint sits vibrantly on top without soaking through",
+                        hint: "Imagine pouring coloured water onto an unsealed cotton shirt versus a primed surface. What happens to the pigment if the canvas is left bare?",
+                        successMsg: "Ka pai! Priming a canvas with gesso creates a slightly toothy barrier that protects fibres and keeps pigments crisp and luminous."
+                    },
+                    {
+                        conceptId: 4,
+                        conceptTitle: "Pigment & Liquid Binders",
+                        instruction: "Early Toi Māori artists ground red kōkōwai ochre and mixed it with shark-liver oil, while modern artists mix pigment with acrylic polymer. What role does the liquid binder play in paint?",
+                        visualHTML: `<div class="text-6xl">🪨🖌️</div>`,
+                        options: [
+                            "It suspends dry colour pigment particles and locks them firmly onto the painted surface as it dries",
+                            "It invents the colour itself because dry mineral powders have no natural hue",
+                            "It dissolves the brush bristles slightly to leave softer lines on the wood"
+                        ],
+                        correctAnswer: "It suspends dry colour pigment particles and locks them firmly onto the painted surface as it dries",
+                        hint: "If you rubbed dry powdered earth onto a wooden post, wind and rain would blow it away. What keeps the pigment stuck in place?",
+                        successMsg: "Exactly right! Every paint combines coloured pigment with a binder that glues the pigment particles securely onto the support."
+                    },
+                    {
+                        conceptId: 5,
+                        conceptTitle: "Primary Pigments & Subtractive Mixing",
+                        instruction: "You are packing a compact plein-air paint tin for a field trip along the Abel Tasman coast and can only carry the three traditional primary pigments. Why are Red, Yellow, and Blue essential?",
+                        visualHTML: `<div class="text-6xl">🔴🟡🔵</div>`,
+                        options: [
+                            "They cannot be mixed from other pigments, yet combining them unlocks a huge spectrum of secondary hues",
+                            "They are the brightest neon colours in the shop and glow under direct sunlight",
+                            "They dry three times faster than greens, oranges, or violets in coastal humidity"
+                        ],
+                        correctAnswer: "They cannot be mixed from other pigments, yet combining them unlocks a huge spectrum of secondary hues",
+                        hint: "Think about what happens if you leave yellow behind—can you mix any other two tube colours to recreate pure yellow?",
+                        successMsg: "Tino pai! Primary pigments are the foundational building blocks of subtractive colour mixing because no other colours can produce them."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stage: "The Seed • Studio 2",
+                title: "2. Seed: Studio Craft & Process",
+                icon: "🖌️",
+                subject: "Media Control, Ideation & Studio Care",
+                characterId: "svg-kekeno",
+                questions: [
+                    {
+                        conceptId: 6,
+                        conceptTitle: "Dry Media vs. Wet Media",
+                        instruction: "You are designing a graphic novel page about a kekeno colony in Kaikōura and must choose between graphite pencils and watercolour washes. How do dry and wet media behave differently?",
+                        visualHTML: `<div class="text-6xl">✏️💧</div>`,
+                        options: [
+                            "Dry media give crisp linear control and tonal hatching, while wet media flow, blend, and layer translucently",
+                            "Dry media can only be used for outlines, while wet media cannot show fine edges or detail",
+                            "Wet media always sit permanently on top of paper without mixing, while pencils blend into liquid"
+                        ],
+                        correctAnswer: "Dry media give crisp linear control and tonal hatching, while wet media flow, blend, and layer translucently",
+                        hint: "Compare pushing a graphite tip across paper grain with touching a water-loaded brush to damp paper. Which gives sharp precision and which flows?",
+                        successMsg: "Ka pai! Understanding the distinct strengths of dry versus wet media helps artists pick—or combine—the right tool for each visual effect."
+                    },
+                    {
+                        conceptId: 7,
+                        conceptTitle: "Visual Diaries & Ideation",
+                        instruction: "Your studio brief asks for an original artwork inspired by Aotearoa's native bush, yet you feel stuck staring at a blank page. What is the most effective way experienced artists generate strong ideas?",
+                        visualHTML: `<div class="text-6xl">📓🌿</div>`,
+                        options: [
+                            "Gather real-life sketches, leaf rubbings, and colour notes in a visual diary, then combine them with imagination",
+                            "Wait passively until a completely finished painting pops into mind before touching a pencil",
+                            "Trace another artist's finished forest poster so the layout is guaranteed to look neat"
+                        ],
+                        correctAnswer: "Gather real-life sketches, leaf rubbings, and colour notes in a visual diary, then combine them with imagination",
+                        hint: "Where does strong imagination get its fuel? Think about how designers gather raw visual material before building something original.",
+                        successMsg: "Well done! A visual diary bridges real-world observation and imagination, giving your brain rich references to remix into original art."
+                    },
+                    {
+                        conceptId: 8,
+                        conceptTitle: "Material Experimentation & Test Proofs",
+                        instruction: "During an experimental printmaking session, your ink roller picks up slightly too much ink and creates bold, textured smudges across the proof. How should a studio artist respond?",
+                        visualHTML: `<div class="text-6xl">🖐️🖨️</div>`,
+                        options: [
+                            "Inspect how ink pressure affected the texture, adjust the roller load, and keep the proof as useful process data",
+                            "Throw away the print block immediately because messy hands mean the artwork has failed",
+                            "Avoid rolling ink altogether and switch to neat felt-tip pens so nothing ever smudges"
+                        ],
+                        correctAnswer: "Inspect how ink pressure affected the texture, adjust the roller load, and keep the proof as useful process data",
+                        hint: "In printmaking and painting, early test proofs are meant to reveal how materials behave. What can a messy test print teach you?",
+                        successMsg: "Ka pai! Controlled mess and hands-on material testing are vital parts of studio discovery—every test proof teaches you how to refine the next pull."
+                    },
+                    {
+                        conceptId: 9,
+                        conceptTitle: "Studio Craftsmanship & Brush Care",
+                        instruction: "At the end of an acrylic painting lesson in a shared school studio, your brushes are coated in wet paint. What is the correct studio habit before leaving your station?",
+                        visualHTML: `<div class="text-6xl">🏠🧼</div>`,
+                        options: [
+                            "Rinse brushes gently in cool water, reshape the bristles, and store them bristle-up or flat to dry",
+                            "Leave brushes standing bristle-down in a deep jar of water overnight so the paint softens",
+                            "Wipe them on a dry paper towel only, because acrylic paint washes out easily even when rock-hard"
+                        ],
+                        correctAnswer: "Rinse brushes gently in cool water, reshape the bristles, and store them bristle-up or flat to dry",
+                        hint: "Acrylic dries into waterproof plastic, and resting weight on wet bristles permanently bends their tip. How do we keep brushes springy and clean?",
+                        successMsg: "Tino pai! Respecting your studio tools keeps bristles sharp and ensures every artist in the shared space has reliable gear."
+                    },
+                    {
+                        conceptId: 10,
+                        conceptTitle: "Knowing When an Artwork Is Resolved",
+                        instruction: "You have spent three sessions developing a mixed-media painting of a storm over Cook Strait. How do you judge whether your artwork is genuinely resolved and finished?",
+                        visualHTML: `<div class="text-6xl">🌟⛈️</div>`,
+                        options: [
+                            "Step back and check whether the focal point, contrast, and mood clearly deliver your intended visual story",
+                            "Keep adding layers until every square centimetre of the canvas is covered in thick details",
+                            "Stop as soon as your painting looks indistinguishable from a classmate's version"
+                        ],
+                        correctAnswer: "Step back and check whether the focal point, contrast, and mood clearly deliver your intended visual story",
+                        hint: "Can overworking a painting actually weaken it? Think about checking the whole composition from a couple of metres away.",
+                        successMsg: "Ka pai! Knowing when to stop is a hallmark of artistic judgement—a resolved piece communicates its intent cleanly without unnecessary clutter."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stage: "Sprout • Studio 3",
+                title: "3. Sprout: Colour, Line & Form",
+                icon: "🌈",
+                subject: "Colour Temperature, Line & Negative Space",
+                characterId: "svg-kiwi",
+                questions: [
+                    {
+                        conceptId: 11,
+                        conceptTitle: "Warm vs. Cool Secondary Greens",
+                        instruction: "You are painting two Aotearoa forest zones: sun-dappled punga fronds and deep shaded rimu foliage. How do you mix both a bright warm green and a deep cool green from yellow and blue?",
+                        visualHTML: `<div class="text-6xl">💛💙💚</div>`,
+                        options: [
+                            "Use more yellow for luminous warm foliage, and shift toward deeper blue for shaded cool greens",
+                            "Mix equal drops of yellow and blue for both, because green only exists in one fixed hue",
+                            "Add bright white paint to darken the shaded rimu trees without changing the blue ratio"
+                        ],
+                        correctAnswer: "Use more yellow for luminous warm foliage, and shift toward deeper blue for shaded cool greens",
+                        hint: "Think about colour temperature: yellow leans warm and sunny, whereas blue leans cool and shaded. How does changing their balance shift the green?",
+                        successMsg: "Tino pai! Adjusting the ratio of yellow to blue lets you mix an entire botanical family of warm and cool greens from just two pigments."
+                    },
+                    {
+                        conceptId: 12,
+                        conceptTitle: "Complementary Colour Contrast",
+                        instruction: "You want a sunset sky behind Rangitoto Island to glow intensely against the deep blue Waitematā Harbour. Mixing Red and Yellow makes Orange—why does placing Orange beside Blue make both colours pop?",
+                        visualHTML: `<div class="text-6xl">❤️💛🧡</div>`,
+                        options: [
+                            "Orange and Blue sit opposite each other on the colour wheel, creating maximum complementary contrast",
+                            "Orange and Blue are analogous neighbours that quietly blend together with almost no contrast",
+                            "Orange paint reflects ultraviolet rays that physically brighten any blue pigment next to it"
+                        ],
+                        correctAnswer: "Orange and Blue sit opposite each other on the colour wheel, creating maximum complementary contrast",
+                        hint: "Picture the colour wheel: Blue sits straight across from Orange. What visual energy happens when opposite warm and cool hues touch?",
+                        successMsg: "Ka pai! Complementary colour pairs—like orange and blue—amplify each other's vibrancy when placed side by side."
+                    },
+                    {
+                        conceptId: 13,
+                        conceptTitle: "Pigment Bias & Clean Violet Mixing",
+                        instruction: "While mixing violet for evening shadows across the Southern Alps, your red and blue paint accidentally turns a dull, muddy brown-grey. What most likely caused the muted mix?",
+                        visualHTML: `<div class="text-6xl">❤️💙💜</div>`,
+                        options: [
+                            "The red paint leaned warm toward orange, introducing hidden yellow that neutralised the purple",
+                            "You stirred the two colours too slowly, which cooled down the chemical reaction",
+                            "Purple can only be mixed when you start with pure black and add tiny drops of pink"
+                        ],
+                        correctAnswer: "The red paint leaned warm toward orange, introducing hidden yellow that neutralised the purple",
+                        hint: "Remember what happens when all three primaries—red, blue, and yellow—mix together. Which hidden primary turns violet muddy?",
+                        successMsg: "Brilliant diagnosis! Choosing a cool crimson or magenta red free of yellow keeps violet crisp, whereas orange-red introduces yellow and dulls it."
+                    },
+                    {
+                        conceptId: 14,
+                        conceptTitle: "Expressive Line Quality & Direction",
+                        instruction: "You are illustrating two contrasting scenes: a calm dawn river with koru curves, and a fierce alpine gale in Fiordland. How can changing line quality alone communicate those opposite moods?",
+                        visualHTML: `<div class="text-6xl">〰️⚡</div>`,
+                        options: [
+                            "Smooth, flowing horizontal and curving lines feel calm, while sharp, jagged diagonal lines create tension and speed",
+                            "Line direction does not affect mood; only the written caption below the picture tells viewers how to feel",
+                            "Using a ruler for every line in both pictures makes storms look more energetic and natural"
+                        ],
+                        correctAnswer: "Smooth, flowing horizontal and curving lines feel calm, while sharp, jagged diagonal lines create tension and speed",
+                        hint: "Trace a slow curving wave with your finger, then slash a quick zigzag. Which motion feels peaceful and which feels electric?",
+                        successMsg: "Ka pai! Line weight, rhythm, and direction act like visual music—guiding the viewer's emotion before colour even enters the picture."
+                    },
+                    {
+                        conceptId: 15,
+                        conceptTitle: "Positive & Negative Space",
+                        instruction: "Looking closely at painted kōwhaiwhai panels in a wharenui, you notice the background space between the red and white koru spirals forms balanced shapes of its own. What is this surrounding space called?",
+                        visualHTML: `<div class="text-6xl">⭕⬛</div>`,
+                        options: [
+                            "Negative space—and designing it deliberately makes the positive shapes read cleanly and harmoniously",
+                            "Wasted space—the empty gaps left behind because the artist ran out of paint",
+                            "Perspective distortion—an accidental illusion caused by curved ceiling beams"
+                        ],
+                        correctAnswer: "Negative space—and designing it deliberately makes the positive shapes read cleanly and harmoniously",
+                        hint: "In kōwhaiwhai, the black background between the white and red scrolls is just as carefully shaped as the scrolls themselves. What do artists call the space around a subject?",
+                        successMsg: "Tino pai! Positive and negative space work in partnership—strong negative space gives every shape breathing room and visual clarity."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stage: "Sprout • Studio 4",
+                title: "4. Sprout: Genres, Value & Light",
+                icon: "🏞️",
+                subject: "Portraits, Landscapes, Still Life & Shadows",
+                characterId: "svg-huntaway",
+                questions: [
+                    {
+                        conceptId: 16,
+                        conceptTitle: "Portraiture & Visual Storytelling",
+                        instruction: "You are painting a portrait of a kaumātua or family mentor for a community exhibition. Beyond capturing facial features accurately, what elevates a portrait from a simple likeness to a memorable artwork?",
+                        visualHTML: `<div class="text-6xl">😊🖼️</div>`,
+                        options: [
+                            "Using posture, expression, lighting, and meaningful background cues to convey the person's spirit and cultural mana",
+                            "Centering the head tightly against a blank white sheet so no personal clues distract the viewer",
+                            "Drawing perfectly symmetrical features with a ruler even if the person's head is slightly tilted"
+                        ],
+                        correctAnswer: "Using posture, expression, lighting, and meaningful background cues to convey the person's spirit and cultural mana",
+                        hint: "Think about portraits that stay in your memory. Do they only map where eyes and noses sit, or do they reveal something deeper about who the person is?",
+                        successMsg: "Ka pai! Great portraiture honours a subject's cultural mana—combining proportion with lighting, gesture, and subtle visual storytelling."
+                    },
+                    {
+                        conceptId: 17,
+                        conceptTitle: "Landscape & Atmospheric Perspective",
+                        instruction: "Painting a wide landscape looking across Lake Wānaka toward three overlapping mountain ridges, you want the furthest snowy peaks to feel kilometres away. How does atmospheric perspective help?",
+                        visualHTML: `<div class="text-6xl">🏔️🌫️</div>`,
+                        options: [
+                            "Make distant ridges paler, lower in contrast, and slightly cooler or bluer than the sharp foreground",
+                            "Outline the furthest mountains with thick black ink so viewers can still spot every rock clearly",
+                            "Paint the distant peaks with brighter warm oranges than the trees right in front of you"
+                        ],
+                        correctAnswer: "Make distant ridges paler, lower in contrast, and slightly cooler or bluer than the sharp foreground",
+                        hint: "Look at distant hills on a real Aotearoa day. Layers of air and moisture sit between your eyes and those hills—what do they do to dark shadows and crisp details?",
+                        successMsg: "Well done! Atmospheric perspective mimics how light scatters through air, cooling and softening distant landforms to create deep visual space."
+                    },
+                    {
+                        conceptId: 18,
+                        conceptTitle: "Still Life Composition & Overlap",
+                        instruction: "Before painting a still life of a ceramic jug, three feijoas, and a pōhutukawa sprig on a table, how should you arrange the objects so the viewer's eye moves smoothly across the composition?",
+                        visualHTML: `<div class="text-6xl">🏺🍐</div>`,
+                        options: [
+                            "Vary heights, overlap some edges to show depth, and place the main focal object slightly off-centre",
+                            "Line every object up in a straight, evenly spaced row right across the dead centre of the canvas",
+                            "Keep every item completely separated with wide gaps so none of the shapes ever overlap"
+                        ],
+                        correctAnswer: "Vary heights, overlap some edges to show depth, and place the main focal object slightly off-centre",
+                        hint: "Compare a stiff supermarket shelf lineup with an asymmetrical cluster where one fruit sits slightly in front of a tall jug. Which feels natural and three-dimensional?",
+                        successMsg: "Ka pai! Overlapping, varied heights, and off-centre balance turn quiet still-life objects into a dynamic composition."
+                    },
+                    {
+                        conceptId: 19,
+                        conceptTitle: "Tonal Value & 3D Form Modelling",
+                        instruction: "Your painted feijoa still looks like a flat green sticker rather than a round, solid fruit under a window lamp. How do value and highlights create the illusion of 3D volume?",
+                        visualHTML: `<div class="text-6xl">☀️🍐</div>`,
+                        options: [
+                            "Gradually transition from a bright tint highlight facing the light, through mid-tones, to a deeper shaded side",
+                            "Draw a thicker dark outline around the whole fruit so its border stands out from the table",
+                            "Cover the entire fruit evenly in bright yellow paint so the whole shape looks equally sunlit"
+                        ],
+                        correctAnswer: "Gradually transition from a bright tint highlight facing the light, through mid-tones, to a deeper shaded side",
+                        hint: "Shine a torch on a real ball or apple. Notice how the light hits one spot brightest and wraps softly into darker tones around the curve.",
+                        successMsg: "Tino pai! Controlling value—the range from light tints to dark shades—is what makes a flat 2D surface look convincingly three-dimensional."
+                    },
+                    {
+                        conceptId: 20,
+                        conceptTitle: "Chromatic Cast Shadows",
+                        instruction: "You are painting the cast shadow of a yellow lemon resting on a white tablecloth. Why do experienced painters avoid mixing straight black tube paint for every shadow?",
+                        visualHTML: `<div class="text-6xl">🍋🌒</div>`,
+                        options: [
+                            "Straight black flattens and dulls colour, whereas mixing cool blues or violets keeps shadows rich and natural",
+                            "Black paint never dries completely when mixed with lighter tints like white or yellow",
+                            "Real shadows never contain any colour at all; they should simply be left unpainted white paper"
+                        ],
+                        correctAnswer: "Straight black flattens and dulls colour, whereas mixing cool blues or violets keeps shadows rich and natural",
+                        hint: "Look closely at a shadow outdoors on a sunny day—bounced sky light fills shadows with subtle cool hues. What happens to sunny yellow when you mix in straight black?",
+                        successMsg: "Ka pai! Chromatic shadows mixed with cool hues or complementary colours keep your paintings luminous and lifelike."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                stage: "Sprout • Studio 5",
+                title: "5. Sprout: Texture, Space & Sketching",
+                icon: "✂️",
+                subject: "Texture, Linear Perspective & Revision",
+                characterId: "svg-kea",
+                questions: [
+                    {
+                        conceptId: 21,
+                        conceptTitle: "Actual Texture vs. Implied Texture",
+                        instruction: "You are creating a coastal painting of rugged West Coast basalt rocks and frothy surf. What is the difference between using actual texture and implied texture in your piece?",
+                        visualHTML: `<div class="text-6xl">🌊🪨</div>`,
+                        options: [
+                            "Actual texture builds real physical bumps with thick paint or sand, while implied texture uses brushwork tricks on a smooth surface",
+                            "Actual texture only happens in digital art, while implied texture requires gluing real stones onto paper",
+                            "Actual texture means painting smooth objects, while implied texture means painting rough surfaces"
+                        ],
+                        correctAnswer: "Actual texture builds real physical bumps with thick paint or sand, while implied texture uses brushwork tricks on a smooth surface",
+                        hint: "Think about closing your eyes and running your fingertips across the canvas. Which kind of texture can your fingers physically feel, and which tricks only your eyes?",
+                        successMsg: "Well spotted! Artists can either sculpt physical impasto texture or create visual illusion through clever stippling, dry-brush, and hatching."
+                    },
+                    {
+                        conceptId: 22,
+                        conceptTitle: "One-Point Linear Perspective",
+                        instruction: "You are drawing a straight wooden jetty stretching out into Lake Taupō using one-point linear perspective. Where should the two parallel sides of the jetty appear to meet?",
+                        visualHTML: `<div class="text-6xl">🪵🔍</div>`,
+                        options: [
+                            "At a single vanishing point sitting directly on the horizon line, while floorboards grow narrower as they recede",
+                            "At the bottom corners of the page so the jetty widens as it moves farther into the lake",
+                            "High above the clouds so the jetty stays the exact same width from front to back"
+                        ],
+                        correctAnswer: "At a single vanishing point sitting directly on the horizon line, while floorboards grow narrower as they recede",
+                        hint: "Picture standing in the middle of a straight railway track or jetty looking straight ahead. Where do the parallel rails seem to pinch together?",
+                        successMsg: "Tino pai! Converging parallel lines toward a vanishing point on the eye-level horizon line creates accurate mathematical depth."
+                    },
+                    {
+                        conceptId: 23,
+                        conceptTitle: "Intentional Collage & Visual Unity",
+                        instruction: "To create a layered collage illustrating your neighbourhood's story, you gather old maps, painted offcuts, and textured tissue paper. How does intentional collage differ from randomly gluing scraps?",
+                        visualHTML: `<div class="text-6xl">✂️📄</div>`,
+                        options: [
+                            "You balance colour, scale, and overlapping edges so each found material adds meaning and rhythm to one unified design",
+                            "You must cut every paper piece into identical small squares so the surface looks like a spreadsheet",
+                            "You cover all the original paper textures with thick black paint so none of the collage materials show"
+                        ],
+                        correctAnswer: "You balance colour, scale, and overlapping edges so each found material adds meaning and rhythm to one unified design",
+                        hint: "Think of collage as painting with paper and history. How do you stop ten different papers from looking chaotic?",
+                        successMsg: "Ka pai! Thoughtful collage weaves contrasting textures and found fragments into a single cohesive visual statement."
+                    },
+                    {
+                        conceptId: 24,
+                        conceptTitle: "Thumbnail Sketches & Planning",
+                        instruction: "Before committing two weeks to a large mural canvas, your art teacher asks you to draw four quick postcard-sized thumbnail sketches in five minutes. Why are thumbnails worth the time?",
+                        visualHTML: `<div class="text-6xl">✏️📓</div>`,
+                        options: [
+                            "They let you rapidly test different compositions, cropping, and focal points with zero pressure before scaling up",
+                            "They prove you can draw tiny micro-details accurately before you are allowed to touch larger brushes",
+                            "They replace the need to observe your real subject once you move onto the final canvas"
+                        ],
+                        correctAnswer: "They let you rapidly test different compositions, cropping, and focal points with zero pressure before scaling up",
+                        hint: "Would you rather discover a cramped layout after 60 seconds with a pencil, or after four hours of painting on a large canvas?",
+                        successMsg: "Spot on! Thumbnail sketches free your working memory to explore bold compositional options quickly before investing time in final craft."
+                    },
+                    {
+                        conceptId: 25,
+                        conceptTitle: "Subtractive Drawing & Constructive Erasers",
+                        instruction: "While drawing a charcoal study of a kea perched on an alpine sign, you use a kneaded putty eraser to soften a wing edge and pull bright white glints across its beak. How are you using the eraser?",
+                        visualHTML: `<div class="text-6xl">🧼✏️</div>`,
+                        options: [
+                            "As an active subtractive drawing tool—shaping light, refining proportion, and treating revision as part of the craft",
+                            "As proof that you made serious errors and should restart the whole drawing on fresh paper",
+                            "Only to scrub the paper surface raw so future charcoal strokes will not stick there"
+                        ],
+                        correctAnswer: "As an active subtractive drawing tool—shaping light, refining proportion, and treating revision as part of the craft",
+                        hint: "In charcoal and graphite drawing, lifting pigment back off the page creates bright highlights. Is an eraser a punishment, or a drawing instrument?",
+                        successMsg: "Ka pai! Skilled artists use erasers constructively—both to adjust proportions calmly and to carve luminous highlights out of dark tones."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                stage: "Sprout • Studio 6",
+                title: "6. Sprout: Tools, Eye & Pattern",
+                icon: "🦉",
+                subject: "Palettes, Easels, Observation & Kōwhaiwhai",
+                characterId: "svg-whio",
+                questions: [
+                    {
+                        conceptId: 26,
+                        conceptTitle: "Palette Organisation & Clean Mixing",
+                        instruction: "You are setting up your studio palette for an hour-long painting of a whio swimming through rushing river rapids. How should you lay out your paints to stay organised and keep colours clean?",
+                        visualHTML: `<div class="text-6xl">🎨💧</div>`,
+                        options: [
+                            "Squeeze small blobs around the outer edge in colour-wheel order, leaving the centre open as a mixing arena",
+                            "Pile all your paint colours right in the middle of the board so they touch and mix automatically",
+                            "Dip your brush straight into the open paint tubes so you never need to mix hues beforehand"
+                        ],
+                        correctAnswer: "Squeeze small blobs around the outer edge in colour-wheel order, leaving the centre open as a mixing arena",
+                        hint: "Think about a chef's chopping board: if ingredients are heaped in the middle, where do you actually chop and combine them cleanly?",
+                        successMsg: "Tino pai! Arranging pure colours along the perimeter keeps your source pigments clean while giving you generous mixing room in the centre."
+                    },
+                    {
+                        conceptId: 27,
+                        conceptTitle: "Upright Easels & Viewing Angle",
+                        instruction: "Working on a tall canvas of a kauri trunk, you switch from laying the canvas flat on a desk to propping it upright on an easel. What visual advantage does an upright easel provide?",
+                        visualHTML: `<div class="text-6xl">🖼️🪵</div>`,
+                        options: [
+                            "It keeps the canvas perpendicular to your line of sight so tall proportions do not warp, and lets you step back easily",
+                            "It forces paint to drip downward automatically, which is required for every landscape style",
+                            "It locks your wrist stiffly in place so you can only paint using tiny finger movements"
+                        ],
+                        correctAnswer: "It keeps the canvas perpendicular to your line of sight so tall proportions do not warp, and lets you step back easily",
+                        hint: "When a large paper lies flat on a desk, the top edge is farther from your eyes than the bottom edge. How does tilting it upright fix that distortion?",
+                        successMsg: "Ka pai! Painting upright on an easel eliminates foreshortening distortion and frees your whole arm for confident, expressive strokes."
+                    },
+                    {
+                        conceptId: 28,
+                        conceptTitle: "Brush Geometry & Mark-Making Scale",
+                        instruction: "You need to paint both a sweeping graduated sunset sky and the fine white whiskers of a resting fur seal. How should you select your paintbrushes for these two contrasting tasks?",
+                        visualHTML: `<div class="text-6xl">🖌️✨</div>`,
+                        options: [
+                            "Use a wide flat brush to lay smooth broad sky washes, then switch to a fine pointed round or rigger brush for whiskers",
+                            "Use one tiny detail brush for the entire canvas so every stroke has consistent thickness",
+                            "Use a wide house-painting brush for the whiskers by pressing down as hard as possible"
+                        ],
+                        correctAnswer: "Use a wide flat brush to lay smooth broad sky washes, then switch to a fine pointed round or rigger brush for whiskers",
+                        hint: "Matching tool scale to mark scale saves time and improves crispness. What happens if you try painting a huge sky with a toothpick-thin brush?",
+                        successMsg: "Exactly right! Choosing wide flats for expansive washes and fine liners for delicate edges gives you effortless mark-making control."
+                    },
+                    {
+                        conceptId: 29,
+                        conceptTitle: "Direct Observational Drawing",
+                        instruction: "When asked to draw a silver fern frond sitting on the desk, a student quickly sketches a generic spiky triangle from memory without looking up. What helps an artist draw with genuine accuracy?",
+                        visualHTML: `<div class="text-6xl">🦉🌿</div>`,
+                        options: [
+                            "Spend more time looking at the real fern's exact curves, angles, and spaces than looking down at the drawing paper",
+                            "Memorise a cartoon fern symbol once so you never need to inspect real plants again",
+                            "Draw as quickly as possible with your eyes fixed on your pencil tip the entire time"
+                        ],
+                        correctAnswer: "Spend more time looking at the real fern's exact curves, angles, and spaces than looking down at the drawing paper",
+                        hint: "Our brains love substituting quick shortcuts for what is actually in front of us. Where should your eyes spend most of their time during observational drawing?",
+                        successMsg: "Tino pai! Observational drawing trains your eye to see true shapes, angles, and proportions instead of relying on simplified memory symbols."
+                    },
+                    {
+                        conceptId: 30,
+                        conceptTitle: "Symmetry & Rhythm in Kōwhaiwhai",
+                        instruction: "Studying traditional kōwhaiwhai patterns painted along wharenui rafters, you notice how a single koru motif flips, slides, and repeats down the entire beam. What geometric principle creates that rhythmic flow?",
+                        visualHTML: `<div class="text-6xl">🔴⚫⚪</div>`,
+                        options: [
+                            "Structured symmetry transformations—such as reflection, rotation, and translation—building visual rhythm and unity",
+                            "Random improvisation where the painter deliberately avoids repeating any curved line twice",
+                            "Optical perspective tricks designed to make the flat wooden beam look curved like a tunnel"
+                        ],
+                        correctAnswer: "Structured symmetry transformations—such as reflection, rotation, and translation—building visual rhythm and unity",
+                        hint: "Think about maths meets visual art. When a motif slides along a beam or mirrors itself across a centre line, what creates that satisfying visual beat?",
+                        successMsg: "Ka pai! Symmetry and repetition in kōwhaiwhai create an unmistakable visual rhythm that carries whakapapa and story across architecture."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                stage: "Stem • Studio 7",
+                title: "7. Stem: New Mediums & 3D Form",
+                icon: "🗿",
+                subject: "Abstraction, Ceramics, Photo & Murals",
+                characterId: "svg-tui",
+                questions: [
+                    {
+                        conceptId: 31,
+                        conceptTitle: "Abstract Visual Communication",
+                        instruction: "Inspired by the energetic calls of a tūī at dawn, you decide to paint an abstract artwork using sweeping teal arcs, sharp gold bursts, and layered rhythms—without painting a literal bird. How does Abstract Art communicate?",
+                        visualHTML: `<div class="text-6xl">💥🎶</div>`,
+                        options: [
+                            "It distils energy, mood, and concept directly into pure colour, shape, and movement rather than realistic likeness",
+                            "It avoids planning or composition entirely so the viewer must guess what accidental spill happened",
+                            "It is only a shortcut used by artists who have never practised drawing realistic animals"
+                        ],
+                        correctAnswer: "It distils energy, mood, and concept directly into pure colour, shape, and movement rather than realistic likeness",
+                        hint: "Music can make you feel joyful or stormy without showing a photograph. How does abstract painting do the same thing visually?",
+                        successMsg: "Tino pai! Abstract art communicates directly through visual elements—turning sound, memory, or emotion into pure colour and rhythm."
+                    },
+                    {
+                        conceptId: 32,
+                        conceptTitle: "Sculpture-in-the-Round & 360° Form",
+                        instruction: "You are sculpting a small clay maquette of a windswept coastal tree to display on a central plinth in the school library. What key challenge makes sculpture-in-the-round different from a wall painting?",
+                        visualHTML: `<div class="text-6xl">🗿🔄</div>`,
+                        options: [
+                            "The form must have structural balance and a compelling silhouette from every 360° viewing angle around the plinth",
+                            "Only the front side needs careful finishing because viewers rarely walk behind a sculpture",
+                            "Sculptures must always be painted bright neon colours so people notice them in three dimensions"
+                        ],
+                        correctAnswer: "The form must have structural balance and a compelling silhouette from every 360° viewing angle around the plinth",
+                        hint: "When an artwork sits in the middle of a room instead of flat against a wall, how will visitors explore it?",
+                        successMsg: "Ka pai! Free-standing sculpture demands 360-degree thinking—balancing physical gravity alongside engaging profiles from every side."
+                    },
+                    {
+                        conceptId: 33,
+                        conceptTitle: "Ceramic Joining: Score, Slip & Seal",
+                        instruction: "While crafting a vessel from natural Aotearoa uku clay, you want to attach a carved handle firmly so it will not crack or snap off in the kiln. Which ceramic technique ensures a strong bond?",
+                        visualHTML: `<div class="text-6xl">🏺🤲</div>`,
+                        options: [
+                            "Score scratches into both surfaces, brush on watery clay slip, press firmly, and smooth the seam without trapping air",
+                            "Simply press the wet clay handle gently onto the dry pot wall so it dries together naturally",
+                            "Wait until the pot is bone-dry, then attach the handle using ordinary classroom PVA glue before firing"
+                        ],
+                        correctAnswer: "Score scratches into both surfaces, brush on watery clay slip, press firmly, and smooth the seam without trapping air",
+                        hint: "Clay shrinks as water evaporates in the kiln. Think about how interlocking scratches and liquid clay slip weld two pieces into one unified wall.",
+                        successMsg: "Spot on! Scoring, slipping, and sealing out air pockets fuse clay parts together so they survive intense kiln heat intact."
+                    },
+                    {
+                        conceptId: 34,
+                        conceptTitle: "Fine-Art Photography & Framing",
+                        instruction: "Tasked with photographing an old wooden boatshed in Akaroa for an art showcase, you wait until late afternoon and crouch low to frame the reflection in the tide. Why is photography considered a fine visual art?",
+                        visualHTML: `<div class="text-6xl">📸🌅</div>`,
+                        options: [
+                            "Because the photographer makes deliberate artistic choices about angle, framing, timing, and natural light",
+                            "Because modern cameras automatically convert any quick snapshot into a gallery-ready artwork",
+                            "Only if the final photograph is heavily edited until it looks like a hand-painted watercolour"
+                        ],
+                        correctAnswer: "Because the photographer makes deliberate artistic choices about angle, framing, timing, and natural light",
+                        hint: "Ten people can stand at the same harbour with identical cameras and take ten totally different images. What turns a camera into an artist's tool?",
+                        successMsg: "Ka pai! In photography, light is your pigment and the viewfinder is your canvas—framing, timing, and viewpoint shape the entire story."
+                    },
+                    {
+                        conceptId: 35,
+                        conceptTitle: "Mural Scaling Grids & Exterior Durability",
+                        instruction: "Your student art team is transferring a 30-centimetre sketch onto a six-metre concrete community wall to paint a neighbourhood mural. How do muralists keep proportions accurate at huge scale?",
+                        visualHTML: `<div class="text-6xl">🏢🌈</div>`,
+                        options: [
+                            "Overlay a matching scaled grid—or project the sketch—onto the primed wall, then paint with UV-resistant exterior paints",
+                            "Paint freehand from one top corner to the bottom without stepping back so the lines stay spontaneous",
+                            "Use ordinary indoor watercolour pans because rain will gently soften the edges over time"
+                        ],
+                        correctAnswer: "Overlay a matching scaled grid—or project the sketch—onto the primed wall, then paint with UV-resistant exterior paints",
+                        hint: "When you stand close to a six-metre wall, it is nearly impossible to judge overall proportions by eye alone. What mathematical tool maps small squares onto big squares?",
+                        successMsg: "Tino pai! Scaling grids, projectors, and durable exterior coatings let muralists bring bold community art accurately to monumental walls."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                stage: "Stem • Studio 8",
+                title: "8. Stem: Digital, Motion & Galleries",
+                icon: "🏛️",
+                subject: "Layers, Animation, Curation & Framing",
+                characterId: "svg-ruru",
+                questions: [
+                    {
+                        conceptId: 36,
+                        conceptTitle: "Non-Destructive Digital Layers",
+                        instruction: "You are illustrating a digital poster of a ruru hunting under moonlight and want to test three different moon colours without damaging your detailed owl linework. Which digital workflow makes this effortless?",
+                        visualHTML: `<div class="text-6xl">💻🖊️</div>`,
+                        options: [
+                            "Keep the owl outlines, sky background, and moonlight glow on separate non-destructive layers",
+                            "Paint everything flat onto one single background layer so the computer file stays simple",
+                            "Save the image at the lowest possible pixel resolution so colours can be swapped faster"
+                        ],
+                        correctAnswer: "Keep the owl outlines, sky background, and moonlight glow on separate non-destructive layers",
+                        hint: "Imagine stacking clear acetate sheets on top of one another—changing the bottom sheet leaves the ink drawing on the top sheet untouched.",
+                        successMsg: "Ka pai! Separating linework, colour fills, and lighting onto dedicated layers gives digital artists fearless non-destructive control."
+                    },
+                    {
+                        conceptId: 37,
+                        conceptTitle: "Animation Frames, Arcs & Timing",
+                        instruction: "Creating a short hand-drawn animation of a kererū swooping onto a branch, you want its flight to look fluid rather than jerky. How do animators build convincing motion?",
+                        visualHTML: `<div class="text-6xl">🎬🕊️</div>`,
+                        options: [
+                            "Draw closely spaced sequential frames and apply timing principles like squash-and-stretch and smooth arcs",
+                            "Draw only two pictures—start and finish—and flash them slowly once every two seconds",
+                            "Keep the bird's body completely rigid like a metal statue while moving it straight sideways"
+                        ],
+                        correctAnswer: "Draw closely spaced sequential frames and apply timing principles like squash-and-stretch and smooth arcs",
+                        hint: "Our eyes blend rapid still drawings into motion when changes between frames are smooth and follow natural curved arcs.",
+                        successMsg: "Tino pai! Fluid animation combines consistent frame rates with natural motion arcs, weight, and expressive timing."
+                    },
+                    {
+                        conceptId: 38,
+                        conceptTitle: "Gallery Exhibition Design",
+                        instruction: "Walking through Auckland Art Gallery Toi o Tāmaki or Te Papa Tongarewa, you notice paintings are hung at comfortable eye level with generous white wall space and short wall labels. Why do galleries design spaces this way?",
+                        visualHTML: `<div class="text-6xl">🏛️🖼️</div>`,
+                        options: [
+                            "To give each work visual breathing room, guide visitors through a thematic narrative, and provide context without clutter",
+                            "Because galleries rarely own enough artworks to fill more than half of each exhibition wall",
+                            "To keep visitors walking through the rooms as fast as possible so queues stay short"
+                        ],
+                        correctAnswer: "To give each work visual breathing room, guide visitors through a thematic narrative, and provide context without clutter",
+                        hint: "Compare trying to appreciate a quiet painting on a crowded noticeboard versus a calm, well-lit gallery wall with thoughtful spacing.",
+                        successMsg: "Ka pai! Exhibition design shapes how we experience art—thoughtful lighting, spacing, and sequencing turn separate objects into a cohesive story."
+                    },
+                    {
+                        conceptId: 39,
+                        conceptTitle: "Curators vs. Art Conservators",
+                        instruction: "In a major Aotearoa gallery, an oil painting from 1890 hangs under dim, specially filtered lights while sensors monitor the room's humidity. Which two roles keep exhibitions meaningful and physically safe?",
+                        visualHTML: `<div class="text-6xl">🧑‍💼🗝️</div>`,
+                        options: [
+                            "Curators research and organise the exhibition's story, while conservators control UV light, humidity, and temperature to prevent decay",
+                            "Security guards repaint faded corners overnight while tour guides decide how bright the windows should be",
+                            "Curators simply sell gift-shop prints while artists are legally required to guard their own paintings forever"
+                        ],
+                        correctAnswer: "Curators research and organise the exhibition's story, while conservators control UV light, humidity, and temperature to prevent decay",
+                        hint: "Bright sunlight fades old pigments and fluctuating humidity warps wood and canvas. Think about who tells the exhibition's story versus who protects its chemistry.",
+                        successMsg: "Brilliant! Curators shape the intellectual and cultural narrative of an exhibition, while conservators apply science to preserve artworks for future generations."
+                    },
+                    {
+                        conceptId: 40,
+                        conceptTitle: "Archival Framing & Acid-Free Matting",
+                        instruction: "You are preparing a delicate watercolour drawing for a regional youth art award and the framer adds a thick, acid-free white mat board inside the wooden frame. What two jobs does the mat board do?",
+                        visualHTML: `<div class="text-6xl">🖼️📐</div>`,
+                        options: [
+                            "It creates visual focus around the painting and holds the fragile paper slightly away from the glass so moisture cannot stick",
+                            "It hides uneven brush strokes solely to shrink the visible artwork to half its original size",
+                            "It absorbs sunlight so you can safely hang delicate watercolours outdoors in full rain"
+                        ],
+                        correctAnswer: "It creates visual focus around the painting and holds the fragile paper slightly away from the glass so moisture cannot stick",
+                        hint: "If painted paper touches cold glass directly, condensation can glue the paint onto the glass—and cheap acidic cardboard turns paper yellow over time.",
+                        successMsg: "Tino pai! Acid-free archival matting protects delicate paper works physically while giving the viewer's eye a clean visual border."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                stage: "Stem • Studio 9",
+                title: "9. Stem: Voice, Culture & History",
+                icon: "💛",
+                subject: "Style, Ethics, Colour Mood & Ancient Art",
+                characterId: "svg-takahe",
+                questions: [
+                    {
+                        conceptId: 41,
+                        conceptTitle: "Developing Personal Artistic Style",
+                        instruction: "Comparing paintings by Colin McCahon, Rita Angus, and Robyn Kahukiwa, you can recognise each Aotearoa artist's work almost instantly. How does a distinct personal artistic style actually develop?",
+                        visualHTML: `<div class="text-6xl">🌟🖐️</div>`,
+                        options: [
+                            "It grows naturally over time through repeated observation, material preferences, cultural perspective, and authentic voice",
+                            "An artist chooses one fixed cartoon formula on day one and refuses to experiment ever again",
+                            "Art schools assign each graduate a legally registered brush size and colour palette"
+                        ],
+                        correctAnswer: "It grows naturally over time through repeated observation, material preferences, cultural perspective, and authentic voice",
+                        hint: "Think about handwriting—you did not force your handwriting overnight; it evolved from thousands of natural marks reflecting how you move and think.",
+                        successMsg: "Ka pai! Authentic artistic style emerges organically from curiosity, sustained practice, and the stories you care most deeply about sharing."
+                    },
+                    {
+                        conceptId: 42,
+                        conceptTitle: "Ethical Inspiration vs. Plagiarism",
+                        instruction: "You admire a contemporary Aotearoa illustrator's bold botanical style and feel inspired to create your own poster of a takahē in tussock grass. What separates respectful inspiration from copying?",
+                        visualHTML: `<div class="text-6xl">🌸💡</div>`,
+                        options: [
+                            "Study how they handle colour or rhythm, credit their influence, and build an original composition from your own research",
+                            "Trace their exact bird silhouette, change one leaf colour from green to blue, and sign your own name",
+                            "Never look at other artists' work at all, because studying art history always causes plagiarism"
+                        ],
+                        correctAnswer: "Study how they handle colour or rhythm, credit their influence, and build an original composition from your own research",
+                        hint: "Every great artist learns from others—like a musician learning chords to write a brand-new song. Where is the ethical line between learning techniques and taking someone's composition?",
+                        successMsg: "Tino pai! Ethical inspiration analyses how an artist solves visual problems, acknowledges their influence, and creates something genuinely original."
+                    },
+                    {
+                        conceptId: 43,
+                        conceptTitle: "Colour Psychology & Emotional Lighting",
+                        instruction: "You are designing book-cover illustrations for two contrasting Aotearoa short stories: a quiet, reflective winter estuary walk, and a lively summer kapa haka festival. How can colour psychology support each mood?",
+                        visualHTML: `<div class="text-6xl">🌧️💙☀️🧡</div>`,
+                        options: [
+                            "Use muted, analogous cool blues and slate greys for quiet reflection, and energetic warm golds, reds, and high contrast for the festival",
+                            "Use identical rainbow stripes on both covers because bright colours are always better for book sales",
+                            "Paint the festival entirely in pale grey so the joyful dancers look quieter on the shelf"
+                        ],
+                        correctAnswer: "Use muted, analogous cool blues and slate greys for quiet reflection, and energetic warm golds, reds, and high contrast for the festival",
+                        hint: "Think about how colour saturation and warmth feel physically—muted cool hues slow the eye down, while vibrant warm contrasts spark energy.",
+                        successMsg: "Ka pai! Colour temperature and contrast act as emotional lighting, tuning the viewer's mood before they even read the first page."
+                    },
+                    {
+                        conceptId: 44,
+                        conceptTitle: "Ancient Rock Art & Visual Heritage",
+                        instruction: "Long before paper or metal paint tubes existed, early Māori artists drew birds, taniwha, and waka inside limestone rock shelters in Te Waipounamu using charcoal and kōkōwai—echoing ancient cave art worldwide. What does this reveal about human visual art?",
+                        visualHTML: `<div class="text-6xl">🪨🛶</div>`,
+                        options: [
+                            "Making visual marks to record journeys, wildlife, and pūrākau is a deep, universal human impulse across cultures and millennia",
+                            "Ancient people only drew on stone walls because they did not understand how to speak to one another",
+                            "Early rock drawings had no cultural meaning and were purely accidental soot marks from cooking fires"
+                        ],
+                        correctAnswer: "Making visual marks to record journeys, wildlife, and pūrākau is a deep, universal human impulse across cultures and millennia",
+                        hint: "From French caves to South Canterbury limestone shelters, humans everywhere ground earth pigments to leave enduring visual records. Why did they invest such care?",
+                        successMsg: "Tino pai! Ancient Aotearoa rock art and global cave paintings show that visual storytelling has anchored human memory and culture since earliest history."
+                    },
+                    {
+                        conceptId: 45,
+                        conceptTitle: "Public Art, Pouwhenua & Belonging",
+                        instruction: "Your local council unveils a carved timber pouwhenua and contemporary bronze sculpture along a riverside walkway. Beyond decoration, what deeper role does public art play in a community?",
+                        visualHTML: `<div class="text-6xl">⛲🌳</div>`,
+                        options: [
+                            "It honours local tangata whenua heritage, sparks shared conversation, and builds a strong sense of belonging and kaitiakitanga",
+                            "It acts strictly as a permanent barrier to stop cyclists from riding too close to the river",
+                            "It replaces the need for local art galleries by putting every museum piece outdoors in the weather"
+                        ],
+                        correctAnswer: "It honours local tangata whenua heritage, sparks shared conversation, and builds a strong sense of belonging and kaitiakitanga",
+                        hint: "Think about what a carved pouwhenua or landmark sculpture tells visitors about the people, history, and values of a place.",
+                        successMsg: "Ka pai! Public art transforms everyday spaces into living landmarks of identity, memory, and community connection."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                stage: "Bloom • Studio 10",
+                title: "10. Bloom: Master Artist Mindset",
+                icon: "👑",
+                subject: "Leadership, Recovery & Critique",
+                characterId: "svg-piwakawaka",
+                questions: [
+                    {
+                        conceptId: 46,
+                        conceptTitle: "Collaborative Mural Consultation",
+                        instruction: "You are leading a student design team commissioned to paint a welcome mural beside your school's main entrance. What is the strongest first step before anyone buys a single tin of paint?",
+                        visualHTML: `<div class="text-6xl">🏫🤝</div>`,
+                        options: [
+                            "Consult students, whānau, and local mana whenua to gather shared themes, measure the wall, and refine a concept sketch",
+                            "Pick your own favourite video game characters in secret and start painting immediately over the weekend",
+                            "Order twenty random bright colours first and decide what the mural will depict once the brushes are wet"
+                        ],
+                        correctAnswer: "Consult students, whānau, and local mana whenua to gather shared themes, measure the wall, and refine a concept sketch",
+                        hint: "A public entrance mural speaks on behalf of an entire school community. Whose voices and practical site details should guide the design brief?",
+                        successMsg: "Tino pai! Collaborative consultation and thoughtful concept design ensure public art truly belongs to the community it welcomes."
+                    },
+                    {
+                        conceptId: 47,
+                        conceptTitle: "Adaptive Studio Recovery",
+                        instruction: "Halfway through a detailed watercolour seascape, a stray drop of deep indigo accidentally splashes across your sunlit sky. How does a resourceful artist handle an unexpected studio setback?",
+                        visualHTML: `<div class="text-6xl">🦋💧</div>`,
+                        options: [
+                            "Assess quickly—gently blot it while wet, or adapt the composition by turning the splash into a distant rain squall or seabird silhouette",
+                            "Rip the watercolour paper in half immediately because one unplanned mark ruins every other painted area",
+                            "Scrub the wet paper hard with a rough sponge until a hole wears straight through the sheet"
+                        ],
+                        correctAnswer: "Assess quickly—gently blot it while wet, or adapt the composition by turning the splash into a distant rain squall or seabird silhouette",
+                        hint: "Watercolour is famously unpredictable, and experienced artists stay calm and agile. Can you lift the pigment gently or weave it purposefully into the sky?",
+                        successMsg: "Ka pai! Adaptive problem-solving turns unplanned studio moments into expressive breakthroughs instead of roadblocks."
+                    },
+                    {
+                        conceptId: 48,
+                        conceptTitle: "Constructive Peer Critique",
+                        instruction: "During a class critique, two classmates paint the exact same harbour view: one uses bold geometric blocks and high contrast, while the other uses misty, fluid washes. How should you give constructive peer feedback?",
+                        visualHTML: `<div class="text-6xl">🗣️💖</div>`,
+                        options: [
+                            "Value both distinct interpretations, noticing specific visual choices that work well and asking curious \"I wonder\" questions",
+                            "Decide which student's painting looks more like a postcard photo and tell the other student to copy it",
+                            "Say \"it looks nice\" to everyone without looking closely at their brushwork, contrast, or composition"
+                        ],
+                        correctAnswer: "Value both distinct interpretations, noticing specific visual choices that work well and asking curious \"I wonder\" questions",
+                        hint: "Helpful critique celebrates diverse artistic voices while naming concrete visual elements—like colour contrast or balance—that help a peer grow.",
+                        successMsg: "Well done! Specific, respectful critique sharpens everyone's eye and celebrates why diverse minds interpret the same world differently."
+                    },
+                    {
+                        conceptId: 49,
+                        conceptTitle: "Intention, Craft & Cultural Respect",
+                        instruction: "Reflecting on everything from colour theory and perspective to Toi Māori and gallery conservation, what principle anchors strong Visual Art at every skill level?",
+                        visualHTML: `<div class="text-6xl">💝🌍</div>`,
+                        options: [
+                            "Combining authentic intention, growing technical craft, and cultural respect to communicate ideas that matter",
+                            "Following strict historical rules so no modern artist ever experiments with unfamiliar tools or viewpoints",
+                            "Keeping all finished artworks locked away until you achieve flawless photographic perfection"
+                        ],
+                        correctAnswer: "Combining authentic intention, growing technical craft, and cultural respect to communicate ideas that matter",
+                        hint: "Think about what balances the head, the hands, and the heart in art-making: why you create, how you craft it, and whom it respects.",
+                        successMsg: "Tino pai! When authentic intention, evolving craft, and cultural respect meet, visual art becomes a lasting gift to the world."
+                    },
+                    {
+                        conceptId: 50,
+                        conceptTitle: "Creative Agency & Cultural Kaitiaki",
+                        instruction: "You have completed all ten studios with Kākāpō and Aotearoa's native guides. As you step out with your sketchbook tomorrow, who holds the creative power to observe deeply and bring new visual stories into existence?",
+                        visualHTML: `<div class="text-6xl">👑🎨</div>`,
+                        options: [
+                            "I do—by pairing fearless experimentation, sharp observation, and cultural respect as an active young Aotearoa artist",
+                            "Only professional artists who already exhibit inside national museums and international galleries",
+                            "Nobody anymore, because digital software and past masters have already explored every visual idea"
+                        ],
+                        correctAnswer: "I do—by pairing fearless experimentation, sharp observation, and cultural respect as an active young Aotearoa artist",
+                        hint: "No one else in history has your exact eyes, experiences, or voice. Whose hands hold the paintbrush next?",
+                        successMsg: "Tino Pai Rawa Atu! You carry the mindset of a true Aotearoa artist—observant, resourceful, respectful, and ready to create something uniquely yours!"
+                    }
+                ]
+            }
+        ];
+
+        /* ============================================================================
+           5. UTILITIES, CONFETTI, HUB RENDERING & CONCURRENCY-SAFE FLOW
+        ============================================================================ */
+        function shuffleArray(items) {
+            const copy = [...items];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function burstAtelierConfetti(x, y) {
+            const symbols = ['🎨', '🖌️', '🌈', '🖼️', '✨', '🌿', '⭐'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-3xl sm:text-4xl drop-shadow-md';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 75 + Math.random() * 155;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function hideLoadingOverlayImmediate() {
+            if (levelTransitionTimer) {
+                clearTimeout(levelTransitionTimer);
+                levelTransitionTimer = null;
+            }
+            if (loadingFadeTimer) {
+                clearTimeout(loadingFadeTimer);
+                loadingFadeTimer = null;
+            }
+            const loader = document.getElementById('loading-overlay');
+            if (loader) {
+                loader.classList.add('opacity-0', 'hidden');
+                loader.classList.remove('flex', 'pointer-events-auto');
+            }
+        }
+
+        function hideFieldClueBanner() {
+            const banner = document.getElementById('field-clue-banner');
+            const clueText = document.getElementById('field-clue-text');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove(
+                    'bg-amber-50', 'border-amber-400', 'text-amber-950',
+                    'bg-emerald-50', 'border-emerald-500', 'text-emerald-950'
+                );
+            }
+            if (clueText) clueText.textContent = '';
+        }
+
+        function showFieldClueBanner(mode, message) {
+            const banner = document.getElementById('field-clue-banner');
+            const iconEl = document.getElementById('field-clue-icon');
+            const titleEl = document.getElementById('field-clue-title');
+            const textEl = document.getElementById('field-clue-text');
+            if (!banner || !textEl) return;
+
+            banner.classList.remove(
+                'hidden',
+                'bg-amber-50', 'border-amber-400', 'text-amber-950',
+                'bg-emerald-50', 'border-emerald-500', 'text-emerald-950'
+            );
+
+            if (mode === 'takeaway') {
+                banner.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950');
+                if (iconEl) iconEl.textContent = '✅';
+                if (titleEl) {
+                    titleEl.textContent = 'Schema Takeaway';
+                    titleEl.className = 'font-extrabold uppercase tracking-wide text-xs block mb-0.5 text-emerald-800';
+                }
+            } else {
+                banner.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-950');
+                if (iconEl) iconEl.textContent = '💡';
+                if (titleEl) {
+                    titleEl.textContent = 'Studio Field Clue';
+                    titleEl.className = 'font-extrabold uppercase tracking-wide text-xs block mb-0.5 text-amber-800';
+                }
+            }
+
+            textEl.textContent = message;
+        }
+
+        function resetQaUnlockButton() {
+            const badge = document.getElementById('hub-progress-badge');
+            const unlockIcon = document.getElementById('qa-unlock-icon');
+            const unlockLabel = document.getElementById('qa-unlock-label');
+
+            if (GameState.qaUnlockAll) {
+                badge.innerHTML = '<span>🔓</span><span>QA Mode: All 10 Studios Unlocked • 50 Concepts</span>';
+                unlockIcon.textContent = '✅';
+                unlockLabel.textContent = 'All 10 Unlocked';
+            } else {
+                const unlockedCount = Math.min(GameState.unlockedLevel, levelsData.length);
+                badge.innerHTML = `<span>⭐</span><span>Studio ${unlockedCount} of ${levelsData.length} Unlocked • 50 Concepts</span>`;
+                unlockIcon.textContent = '🔓';
+                unlockLabel.textContent = 'QA Unlock All';
+            }
+        }
+
+        function returnToHub() {
+            stopSpeech();
+            hideLoadingOverlayImmediate();
+            hideFieldClueBanner();
+            GameState.currentScreen = 'hub';
+            GameState.isTransitioning = false;
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function renderHub() {
+            resetQaUnlockButton();
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+
+            levelsData.forEach(level => {
+                const isLocked = !GameState.qaUnlockAll && level.id > GameState.unlockedLevel;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-6 rounded-3xl border-4 border-white text-left flex items-center gap-3.5 sm:gap-5 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white hover:bg-rose-50 shadow-lg'}`;
+                btn.innerHTML = `
+                    <div class="text-4xl sm:text-5xl drop-shadow-md shrink-0">${isLocked ? '🔒' : level.icon}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-extrabold uppercase tracking-wider ${isLocked ? 'text-slate-400' : 'text-amber-700'}">${level.stage}</div>
+                        <div class="text-lg sm:text-2xl text-slate-800 truncate serif-heading">${level.title}</div>
+                        <div class="text-xs sm:text-sm font-bold mt-0.5 truncate ${isLocked ? 'text-slate-400' : 'text-rose-600'}">${isLocked ? 'Complete previous studio to unlock' : level.subject}</div>
+                    </div>
+                `;
+                if (!isLocked) {
+                    btn.onclick = () => loadLevel(level, false);
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            hideLoadingOverlayImmediate();
+            hideFieldClueBanner();
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+
+            for (let i = 0; i < level.questions.length; i++) {
+                const star = document.createElement('span');
+                star.innerText = '⭐';
+                star.className = `text-sm sm:text-xl drop-shadow-sm ${i <= GameState.currentQuestionIndex ? 'star-filled text-amber-400' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            }
+
+            document.getElementById('concept-badge').textContent = `Concept #${currentQ.conceptId} • ${currentQ.conceptTitle}`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+
+            const charTemplate = document.getElementById(level.characterId);
+            const charContainer = document.getElementById('level-character');
+            charContainer.innerHTML = charTemplate ? charTemplate.innerHTML : '';
+            charContainer.className = 'z-10 transform scale-90 sm:scale-105 origin-bottom filter drop-shadow-2xl animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray(currentQ.options);
+            const pastelPalettes = [
+                'bg-rose-50 hover:bg-rose-100 border-rose-300 text-rose-950',
+                'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950',
+                'bg-violet-50 hover:bg-violet-100 border-violet-300 text-violet-950'
+            ];
+
+            shuffledOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-answer-btn game-btn ${pastelPalettes[idx % pastelPalettes.length]} font-bold text-base sm:text-2xl py-3.5 px-4 sm:py-5 sm:px-6 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center shadow-lg relative overflow-hidden text-center`;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-900 rounded-3xl border-4 px-3 sm:px-4 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this option';
+                ttsOptionBtn.setAttribute('aria-label', 'Listen to option: ' + opt);
+                ttsOptionBtn.innerText = '🔊';
+                ttsOptionBtn.onclick = e => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    speak(opt, null, btn);
+                };
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            const playArea = document.getElementById('level-playarea');
+            if (playArea) playArea.scrollTop = 0;
+
+            speak(currentQ.instruction, null, document.getElementById('instruction-box'));
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allOptionBtns = document.getElementById('level-options').querySelectorAll('button');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.isTransitioning = true;
+                SoundManager.playSuccess();
+                allOptionBtns.forEach(b => { b.disabled = true; });
+
+                btnElement.className = 'option-answer-btn game-btn bg-emerald-600 border-emerald-700 text-white font-bold text-base sm:text-2xl py-3.5 px-4 sm:py-5 sm:px-6 rounded-3xl border-4 flex-1 scale-[1.02] h-auto min-h-[82px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center z-10 transition-transform duration-300 shadow-2xl text-center';
+
+                showFieldClueBanner('takeaway', currentQ.successMsg);
+
+                const rect = btnElement.getBoundingClientRect();
+                burstAtelierConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float', 'error-shake');
+                charEl.classList.add('animate-bounce-fast');
+
+                // Speak Germane Schema Takeaway while highlighting the winning button
+                speak(currentQ.successMsg, () => {
+                    if (GameState.currentScreen !== 'level') {
+                        GameState.isTransitioning = false;
+                        return;
+                    }
+
+                    if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('flex', 'pointer-events-auto');
+                        loadingFadeTimer = setTimeout(() => loader.classList.remove('opacity-0'), 15);
+
+                        levelTransitionTimer = setTimeout(() => {
+                            if (GameState.currentScreen !== 'level') {
+                                hideLoadingOverlayImmediate();
+                                GameState.isTransitioning = false;
+                                return;
+                            }
+                            GameState.currentQuestionIndex++;
+                            loadLevel(level, true);
+                        }, 850);
+                    } else {
+                        GameState.isTransitioning = false;
+                        if (level.id === levelsData.length) {
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden');
+                            setTimeout(() => document.getElementById('finale-box').classList.remove('scale-90'), 10);
+                            speak("Tino Pai Rawa Atu! You completed Kākāpō's Advanced Visual Art Journey and mastered all 50 concepts of colour theory, composition, Toi Māori, and curatorial craft!");
+                        } else {
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                            const modal = document.getElementById('modal-success');
+                            document.getElementById('success-title').textContent = 'Ka pai! Masterpiece!';
+                            document.getElementById('success-msg').textContent = `You mastered all 5 visual art principles in Studio ${level.id}.`;
+                            modal.classList.remove('hidden');
+                            setTimeout(() => document.getElementById('success-box').classList.remove('scale-90'), 10);
+                            speak("Ka pai! Masterpiece! Ready for the next visual art studio?");
+                        }
+                    }
+                }, btnElement);
+            } else {
+                // Plausible misconception selected: rose flash + shake + visual & spoken Diagnostic Studio Field Clue
+                SoundManager.playError();
+                const originalClass = btnElement.className;
+                btnElement.className = 'option-answer-btn game-btn bg-rose-600 border-rose-700 text-white font-bold text-base sm:text-2xl py-3.5 px-4 sm:py-5 sm:px-6 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[90px] whitespace-normal break-words leading-snug flex items-center justify-center shadow-lg text-center';
+                setTimeout(() => {
+                    if (!GameState.isTransitioning) btnElement.className = originalClass;
+                }, 650);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                setTimeout(() => {
+                    charEl.classList.remove('error-shake');
+                    if (!GameState.isTransitioning) charEl.classList.add('animate-float');
+                }, 400);
+
+                showFieldClueBanner('clue', currentQ.hint);
+                speak(`Not quite! ${currentQ.hint}`, null, document.getElementById('instruction-box'));
+            }
+        }
+
+        /* ============================================================================
+           6. INITIALIZATION & SINGLE-BOUND EVENT LISTENERS
+        ============================================================================ */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Inject flagship Kākāpō SVG into Hub, Hub Badge mini emblem, and Finale modal
+            const kakapoMarkup = document.getElementById('svg-kakapo').innerHTML;
+            const hubBird = document.getElementById('hub-flagship-bird');
+            if (hubBird) hubBird.innerHTML = kakapoMarkup;
+
+            const miniBird = document.getElementById('hub-kakapo-mini');
+            if (miniBird) {
+                miniBird.innerHTML = kakapoMarkup;
+                const miniSvg = miniBird.querySelector('svg');
+                if (miniSvg) miniSvg.setAttribute('class', 'w-6 h-6');
+            }
+
+            const finaleBird = document.getElementById('finale-kakapo');
+            if (finaleBird) finaleBird.innerHTML = kakapoMarkup;
+
+            // Navigation: Studio Map Back Button (escapes cleanly even mid-transition)
+            document.getElementById('btn-back').addEventListener('click', () => returnToHub());
+
+            // QA Unlock All Toggle
+            document.getElementById('btn-qa-unlock').addEventListener('click', () => {
+                GameState.qaUnlockAll = !GameState.qaUnlockAll;
+                renderHub();
+            });
+
+            // Level Success Modal -> Direct returnToHub() (zero synthetic double-click pop)
+            document.getElementById('btn-next').addEventListener('click', () => {
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 180);
+                returnToHub();
+            });
+
+            // Finale Modal -> Full state reset + returnToHub()
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                GameState.unlockedLevel = 1;
+                GameState.qaUnlockAll = false;
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 180);
+                returnToHub();
+            });
+
+            // Global Read Aloud button (transition-guarded)
+            document.getElementById('btn-speech').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').textContent);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(
+                        GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction,
+                        null,
+                        document.getElementById('instruction-box')
+                    );
+                }
+            });
+
+            // Age-Calibrated Voice Speed Toggle (Normal 0.96x -> Steady 0.84x -> Brisk 1.08x)
+            document.getElementById('btn-speed').addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').textContent = mode.icon;
+                document.getElementById('speed-label').textContent = mode.label;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').textContent);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(
+                        GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction,
+                        null,
+                        document.getElementById('instruction-box')
+                    );
+                }
+            });
+
+            // Prompt Speech Bubble Replay (transition-guarded)
+            document.getElementById('instruction-box').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(
+                        GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction,
+                        null,
+                        document.getElementById('instruction-box')
+                    );
+                }
+            });
+
+            // Educator Notes Modal Open/Close (transition-guarded)
+            document.getElementById('btn-educator').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                stopSpeech();
+                loadVoices();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+
+            document.getElementById('btn-close-educator').addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 180);
+            });
+
+            // Educator Single-Voice Selector & Transition-Guarded Test Read-Aloud
+            document.getElementById('voice-select').addEventListener('change', e => {
+                SpeechState.manualVoiceOverride = true;
+                SpeechState.userSelectedURI = e.target.value;
+                const found = SpeechState.voices.find(v => v.voiceURI === e.target.value);
+                if (found) SpeechState.currentVoice = found;
+                updateActiveVoiceBadge();
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                speak("Kia ora! Welcome to Kākāpō's Advanced Visual Art Journey across Aotearoa, where colour theory, kōwhaiwhai symmetry, Toi Māori, and curatorial craft come together. Ka pai!");
+            });
+
+            // Decoupled Music (♫) & SFX (🔔) Controls
+            document.getElementById('btn-music').addEventListener('click', () => SoundManager.toggleMusic());
+            document.getElementById('btn-sfx').addEventListener('click', () => SoundManager.toggleSfx());
+
+            // Clean UI Click Suppression (zero competing pop on audio/speech controls)
+            document.body.addEventListener('click', e => {
+                const btn = e.target.closest('.game-btn');
+                if (
+                    btn &&
+                    btn.id !== 'btn-music' &&
+                    btn.id !== 'btn-sfx' &&
+                    btn.id !== 'btn-speech' &&
+                    btn.id !== 'btn-speed' &&
+                    btn.id !== 'btn-test-voice' &&
+                    !btn.classList.contains('option-tts-btn')
+                ) {
+                    SoundManager.playClick();
+                }
+            });
+
+            loadVoices();
+            renderHub();
+        });
+    </script>
+</body>
+</html>
